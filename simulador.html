@@ -3,9 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <script>
-/* Mecha Anvil · carregador de atualizações.
-   Se uma versão mais nova foi baixada e guardada neste navegador, ela roda no lugar desta. */
-const APP_VERSION="1.1.0";
+/* ============================================================================
+   MECHA ANVIL · NOTAS PARA QUEM FOR EDITAR ESTE ARQUIVO (pessoa ou outra IA)
+   ----------------------------------------------------------------------------
+   - O programa é um ÚNICO arquivo HTML (simulador.html). Não crie arquivos auxiliares.
+   - NOME: "Mecha Anvil". VERSÃO: formato X.Y.Z, escrita em UM só lugar, a constante
+     APP_VERSION logo abaixo. Ao lançar uma versão nova, mude SOMENTE essa constante.
+   - O título da aba é automático: "Mecha Anvil v" + APP_VERSION. NÃO escreva a versão à mão
+     na tag <title>, no cabeçalho nem em outro texto; use sempre a constante.
+   - Mantenha a linha da constante exatamente neste formato (aspas duplas, 3 números):
+     o atualizador a localiza por texto para conferir se o arquivo baixado é da versão anunciada.
+   - Ao subir uma versão no GitHub, o version.json deve conter a MESMA versão, no formato
+     {"version":"X.Y.Z"}, e subir junto com o simulador.html (nome do arquivo sem alterar).
+   - Só números MAIORES que o da versão instalada atualizam os usuários (ex.: 1.1.1 > 1.1.0).
+   - Não renomeie as chaves do localStorage ("fluxolab-settings", "fluxolab-help",
+     "mechaanvil-update", "mechaanvil-fail", "mechaanvil-resume"): isso apagaria as configurações
+     e quebraria a atualização das cópias já instaladas.
+   - Este bloco carrega primeiro de propósito: se uma versão mais nova foi baixada e guardada
+     neste navegador, ela roda (dentro de um iframe) no lugar desta.
+   ============================================================================ */
+const APP_VERSION="1.1.1";
+try{document.title="Mecha Anvil v"+APP_VERSION;}catch(e){}
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
 (function(){
@@ -24,12 +42,12 @@ function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(
     f.style.cssText="border:0;width:100vw;height:100vh;display:block";
     f.addEventListener("load",()=>{try{f.contentWindow.focus();}catch(e){}});
     f.srcdoc=u.html;document.body.appendChild(f);
-    const t=u.html.match(/<title>([^<]*)<\/title>/);if(t)document.title=t[1];
+    document.title="Mecha Anvil v"+u.version;
   }catch(e){}
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mecha Anvil 1.1 — Simulador de Circuitos (auditado)</title>
+<title>Mecha Anvil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -438,7 +456,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
       <h3><svg class="ic"><use href="#i-zap"/></svg>Como usar a bancada</h3>
       <ul>
         <li><b>Arraste</b> componentes da paleta para a bancada (ou clique no card e depois na bancada).</li>
-        <li><b>Clique nos terminais</b> (bolinhas) para ligar fios — clique-clique ou arraste. Vários fios no mesmo terminal criam um nó.</li>
+        <li><b>Clique nos terminais</b> (bolinhas) para ligar fios — clique-clique ou arraste. Vários fios no mesmo terminal criam um nó. Com o fio em andamento, clique no espaço vazio para <b>fixar um ponto</b> de dobra.</li>
         <li><b>Passe o mouse</b> sobre pinos, fios e componentes para medir tensão e corrente em tempo real.</li>
         <li><b>Cuidado:</b> LED sem resistor queima! Fonte em curto entra em limite de corrente (CC).</li>
       </ul>
@@ -923,6 +941,22 @@ function pinLaneMap(){
   }return m;
 }
 function wirePinPos(ref){const c=S.comps.get(ref.c);if(!c)return null;return pinWorld(c,ref.p);}
+function orthoChain(sA,hA,wps,sB,hB){
+  const out=[];let cur=sA,horiz=hA;
+  const seq=[...wps,sB];
+  for(let i=0;i<seq.length;i++){
+    const q=seq[i],last=i===seq.length-1;
+    const dx=Math.abs(cur.x-q.x),dy=Math.abs(cur.y-q.y);
+    if(dx>.6&&dy>.6){
+      const hFirst=last?!hB:horiz;
+      out.push(hFirst?{x:q.x,y:cur.y}:{x:cur.x,y:q.y});
+      horiz=!hFirst;
+    }else horiz=dx>dy;
+    if(!last)out.push({x:q.x,y:q.y});
+    cur=q;
+  }
+  return out;
+}
 function routeWire(w,lanes){
   const A=wirePinPos(w.a),B=wirePinPos(w.b);
   if(!A||!B){w._pts=null;return;}
@@ -935,7 +969,8 @@ function routeWire(w,lanes){
   const hA=Math.abs(A.dx)>.5,hB=Math.abs(B.dx)>.5;
   let mids=[];
   const alX=Math.abs(sA.x-sB.x)<.6,alY=Math.abs(sA.y-sB.y)<.6;
-  if(!alX&&!alY){
+  if(w.pts&&w.pts.length)mids=orthoChain(sA,hA,w.pts,sB,hB);
+  else if(!alX&&!alY){
     if(hA&&hB){
       if(A.dx*B.dx<0){const mx=(sA.x+sB.x)/2;mids=[{x:mx,y:sA.y},{x:mx,y:sB.y}];}
       else{const X=A.dx>0?Math.max(sA.x,sB.x):Math.min(sA.x,sB.x);mids=[{x:X,y:sA.y},{x:X,y:sB.y}];}
@@ -1633,6 +1668,11 @@ function render(time,dtReal){
 
   drawEffects(ctx);
 
+  if(selW&&selW.pts&&selW.pts.length){
+    ctx.save();ctx.lineWidth=1.4;
+    for(const q of selW.pts){ctx.fillStyle="#FFB020";ctx.strokeStyle="#0B1524";ctx.fillRect(q.x-4,q.y-4,8,8);ctx.strokeRect(q.x-4,q.y-4,8,8);}
+    ctx.restore();
+  }
   if(S.sel){
     let bb=null;
     if(S.sel.kind==="comp"){const c=S.comps.get(S.sel.id);if(c)bb=compAABB(c);}
@@ -1733,13 +1773,16 @@ function render(time,dtReal){
     if(c){
       const A=pinWorld(c,S.wiring.p);
       const gp=hoverPin&&!(hoverPin.c===c&&hoverPin.p===S.wiring.p)?pinWorld(hoverPin.c,hoverPin.p):S.ghost;
-      const dx=gp.x-A.x,dy=gp.y-A.y;
-      const tdir=Math.abs(dx)>Math.abs(dy)?{dx:-Math.sign(dx)||1,dy:0}:{dx:0,dy:-Math.sign(dy)||1};
+      const ref=S.wiring.pts&&S.wiring.pts.length?S.wiring.pts[S.wiring.pts.length-1]:A;
+      const dx=gp.x-ref.x,dy=gp.y-ref.y;
+      const hpin=hoverPin&&!(hoverPin.c===c&&hoverPin.p===S.wiring.p)?pinWorld(hoverPin.c,hoverPin.p):null;
+      const tdir=hpin?{dx:hpin.dx,dy:hpin.dy}:(Math.abs(dx)>Math.abs(dy)?{dx:-Math.sign(dx)||1,dy:0}:{dx:0,dy:-Math.sign(dy)||1});
       const sA={x:A.x+A.dx*12,y:A.y+A.dy*12};
       const sB={x:gp.x+tdir.dx*12,y:gp.y+tdir.dy*12};
       const hA=Math.abs(A.dx)>.5;
       let mids=[];
-      if(Math.abs(sA.x-sB.x)>.6&&Math.abs(sA.y-sB.y)>.6){
+      if(S.wiring.pts&&S.wiring.pts.length)mids=orthoChain(sA,hA,S.wiring.pts,sB,Math.abs(tdir.dx)>.5);
+      else if(Math.abs(sA.x-sB.x)>.6&&Math.abs(sA.y-sB.y)>.6){
         if(hA&&Math.abs(tdir.dx)>.5){const mx=(sA.x+sB.x)/2;mids=[{x:mx,y:sA.y},{x:mx,y:sB.y}];}
         else if(!hA&&Math.abs(tdir.dy)>.5){const my=(sA.y+sB.y)/2;mids=[{x:sA.x,y:my},{x:sB.x,y:my}];}
         else if(hA)mids=[{x:sB.x,y:sA.y}];else mids=[{x:sA.x,y:sB.y}];
@@ -1749,6 +1792,7 @@ function render(time,dtReal){
       ctx.setLineDash([7,5]);ctx.lineDashOffset=-time*30;
       tracePath(ctx,pts);ctx.stroke();ctx.restore();
       ctx.fillStyle="rgba(51,224,255,.9)";ctx.beginPath();ctx.arc(gp.x,gp.y,3.5,0,TAU);ctx.fill();
+      for(const q of(S.wiring.pts||[])){ctx.fillStyle="#FFB020";ctx.fillRect(q.x-3.5,q.y-3.5,7,7);}
     }
   }
   if(S.placing&&S.pointer.inside){
@@ -1907,7 +1951,7 @@ function updateHover(){
   if(!S.pointer.inside){S.hover=null;return;}
   const w=screenToWorld(S.pointer.sx,S.pointer.sy);
   S.ghost.x=snap(w.x);S.ghost.y=snap(w.y);
-  if(dragState.comp||dragState.pan){S.hover=null;return;}
+  if(dragState.comp||dragState.pan||dragState.wp){S.hover=null;return;}
   S.hover=pick(w.x,w.y);
   let cur="default";
   if(S.placing)cur="copy";
@@ -1916,7 +1960,7 @@ function updateHover(){
   cv.style.cursor=cur;
 }
 function setSel(sel){S.sel=sel;buildProps();}
-function startWiring(c,p,sticky){S.wiring={c:c.id,p,sticky};S.hoverKey="";}
+function startWiring(c,p,sticky){S.wiring={c:c.id,p,sticky,pts:[]};S.hoverKey="";}
 function completeWiring(c,p){
   const from=S.wiring;
   if(from.c===c.id&&from.p===p){S.wiring=null;return;}
@@ -1927,7 +1971,7 @@ function completeWiring(c,p){
   }
   pushUndo();
   const id="w"+(SEQ++);
-  S.wires.set(id,{id,a:{c:from.c,p:from.p},b:{c:c.id,p},color:WIRECOLORS[S.wireColorIdx++%WIRECOLORS.length],_phase:0,_I:0});
+  S.wires.set(id,{id,a:{c:from.c,p:from.p},b:{c:c.id,p},color:WIRECOLORS[S.wireColorIdx++%WIRECOLORS.length],pts:(from.pts||[]).map(q=>({x:q.x,y:q.y})),_phase:0,_I:0});
   S.wiring=null;S.graphDirty=true;S.needStatic=true;
   AudioEngine.connect();
 }
@@ -1996,8 +2040,18 @@ cv.addEventListener("pointerdown",e=>{
   const hit=pick(w.x,w.y);
   if(S.wiring){
     if(hit&&hit.kind==="pin")completeWiring(hit.c,hit.p);
-    else S.wiring=null;
+    else{
+      const q={x:snap(w.x),y:snap(w.y)};
+      const last=S.wiring.pts.length?S.wiring.pts[S.wiring.pts.length-1]:null;
+      if(!last||last.x!==q.x||last.y!==q.y){S.wiring.pts.push(q);AudioEngine.tick();}
+    }
     return;
+  }
+  if(S.sel&&S.sel.kind==="wire"){
+    const sw=S.wires.get(S.sel.id);
+    if(sw&&sw.pts)for(let i=0;i<sw.pts.length;i++){
+      if(Math.hypot(w.x-sw.pts[i].x,w.y-sw.pts[i].y)<8/S.view.k){dragState.wp={w:sw,i};return;}
+    }
   }
   if(hit&&hit.kind==="pin"){startWiring(hit.c,hit.p,false);dragState.wireDrag=true;return;}
   if(hit&&hit.kind==="comp"){
@@ -2015,7 +2069,10 @@ cv.addEventListener("pointermove",e=>{
   const rect=cv.getBoundingClientRect();
   S.pointer.sx=e.clientX-rect.left;S.pointer.sy=e.clientY-rect.top;S.pointer.inside=true;
   const w=screenToWorld(S.pointer.sx,S.pointer.sy);
-  if(dragState.comp){
+  if(dragState.wp){
+    const nx=snap(w.x),ny=snap(w.y),q=dragState.wp.w.pts[dragState.wp.i];
+    if(q&&(nx!==q.x||ny!==q.y)){if(!dragState.moved)pushUndo();dragState.moved=true;q.x=nx;q.y=ny;}
+  }else if(dragState.comp){
     const nx=snap(w.x-dragState.offX),ny=snap(w.y-dragState.offY);
     if(nx!==dragState.comp.x||ny!==dragState.comp.y){
       if(!dragState.moved)pushUndo();
@@ -2041,7 +2098,7 @@ cv.addEventListener("pointerup",e=>{
     }
   }
   if(dragState.comp&&dragState.tgl&&!dragState.moved)setSwitch(dragState.tgl,!dragState.tgl.params.closed);
-  dragState.comp=null;dragState.pan=null;dragState.tgl=null;
+  dragState.comp=null;dragState.pan=null;dragState.tgl=null;dragState.wp=null;
   updateHover();
 });
 cv.addEventListener("pointerleave",()=>{S.pointer.inside=false;S.hover=null;});
@@ -2112,6 +2169,11 @@ window.addEventListener("keydown",e=>{
     else if(S.sel&&S.sel.kind==="comp"){const c=S.comps.get(S.sel.id);if(c)rotateComp(c);}
     return;
   }
+  if((e.key==="Delete"||e.key==="Backspace")&&S.wiring){
+    e.preventDefault();
+    if(S.wiring.pts&&S.wiring.pts.length){S.wiring.pts.pop();AudioEngine.tick();}
+    return;
+  }
   if(e.key==="Delete"||e.key==="Backspace"){
     if(S.sel){
       if(S.sel.kind==="comp"){const c=S.comps.get(S.sel.id);if(c)deleteComp(c);}
@@ -2154,6 +2216,8 @@ function buildPalette(){
     list.appendChild(grp);
   }
 }
+let hintKey="";
+function syncHint(){const k=S.placing?"p:"+S.placing.type:S.wiring?"w":"";if(k===hintKey)return;hintKey=k;updatePlaceHint();}
 function markPaletteArmed(){
   document.querySelectorAll(".card").forEach(el=>{
     el.classList.toggle("armed",!!S.placing&&el.dataset.type===S.placing.type);
@@ -2164,6 +2228,9 @@ function updatePlaceHint(){
   if(S.placing){
     el.style.display="block";
     el.innerHTML=`Clique para posicionar <b>${TYPES[S.placing.type].name}</b> · <kbd>R</kbd> gira · <kbd>Shift</kbd> repete · <kbd>Esc</kbd> cancela`;
+  }else if(S.wiring){
+    el.style.display="block";
+    el.innerHTML=`Clique no espaço vazio para <b>fixar um ponto</b> · clique num pino para concluir · <kbd>Backspace</kbd> remove ponto · <kbd>Esc</kbd> cancela`;
   }else el.style.display="none";
 }
 function bindPaletteCard(card,type){
@@ -2294,9 +2361,10 @@ function buildProps(){
         <div class="pp-read"><span>V destino</span><b class="cy" id="rv-wb">—</b></div>
       </div>
       <div class="pp-actions">
+        ${w.pts&&w.pts.length?'<button class="btn" id="actClearPts">Remover pontos</button>':''}
         <button class="btn danger" id="actDel"><svg class="ic"><use href="#i-trash"/></svg>Excluir fio</button>
       </div>
-      <div class="pp-note">A tensão nos terminais é nodal. Em malhas formadas apenas por fios ideais, a divisão de corrente entre fios não é única; a corrente desenhada nos fios de malhas é uma estimativa, não uma medição física determinada.</div>`;
+      <div class="pp-note">A tensão nos terminais é nodal. Em malhas formadas apenas por fios ideais, a divisão de corrente entre fios não é única; a corrente desenhada nos fios de malhas é uma estimativa, não uma medição física determinada. Arraste os quadradinhos laranja para mover os pontos fixos do fio.</div>`;
     const sw=$("wireSwatches");
     for(const col of WIRECOLORS){
       const b=document.createElement("button");
@@ -2306,6 +2374,7 @@ function buildProps(){
       sw.appendChild(b);
     }
     $("actDel").onclick=()=>deleteWire(w);
+    const cpb=$("actClearPts");if(cpb)cpb.onclick=()=>{pushUndo();w.pts=[];AudioEngine.tick();buildProps();};
     propLive=()=>{
       const I=w._I||0;
       setText("rv-wi",SIM.hasGnd?fmtI(Math.abs(I)):"—");
@@ -2570,7 +2639,7 @@ function serialize(){
   return JSON.stringify({
     v:1,seq:SEQ,counters,
     comps:[...S.comps.values()].map(c=>({id:c.id,type:c.type,x:c.x,y:c.y,rot:c.rot,label:c.label,params:c.params,burned:c.burned})),
-    wires:[...S.wires.values()].map(w=>({id:w.id,a:w.a,b:w.b,color:w.color}))
+    wires:[...S.wires.values()].map(w=>({id:w.id,a:w.a,b:w.b,color:w.color,pts:w.pts||[]}))
   });
 }
 function restore(json){
@@ -2599,7 +2668,8 @@ function restore(json){
     const ca=S.comps.get(d.a.c),cb=S.comps.get(d.b.c);
     if(d.a.p<0||d.b.p<0||d.a.p>=TYPES[ca.type].pins.length||d.b.p>=TYPES[cb.type].pins.length)continue;
     S.wires.set(d.id,{id:d.id,a:{c:d.a.c,p:d.a.p},b:{c:d.b.c,p:d.b.p},
-      color:WIRECOLORS.includes(d.color)?d.color:WIRECOLORS[0],_phase:0,_I:0});
+      color:WIRECOLORS.includes(d.color)?d.color:WIRECOLORS[0],
+      pts:Array.isArray(d.pts)?d.pts.filter(q=>q&&isFinite(q.x)&&isFinite(q.y)).slice(0,40).map(q=>({x:+q.x,y:+q.y})):[],_phase:0,_I:0});
   }
   if(data.seq)SEQ=Math.max(SEQ,data.seq);
   if(data.counters)Object.assign(counters,data.counters);
@@ -2872,6 +2942,7 @@ function frame(now){
     S.needStatic=false;
   }
   updateHover();
+  syncHint();
   updateEffects(dtReal);
   render(now/1000,dtReal);
   updateTooltip(now);
