@@ -5,7 +5,7 @@
 <script>
 /* Mecha Anvil · carregador de atualizações.
    Se uma versão mais nova foi baixada e guardada neste navegador, ela roda no lugar desta. */
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.1.0";
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
 (function(){
@@ -29,7 +29,7 @@ function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mecha Anvil — Simulador de Circuitos</title>
+<title>Mecha Anvil 1.1 — Simulador de Circuitos (auditado)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -522,7 +522,7 @@ function distSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay;const L=dx*dx+dy*dy;
 const ex=v=>Math.exp(clamp(v,-80,40));
 
 const WIRECOLORS=["#FF5C5C","#FFB020","#3DDC97","#33E0FF","#7C6CFF","#FF5CA8","#E9EEF6","#5C7089"];
-const VT=0.02585, RS_SRC=0.1, ILIM=3, BJT_IS=2e-14, BJT_BR=4;
+const VT=0.02585, RS_SRC=0.1, ILIM=3, CC_G=1e-6, CAP_GDC=1e-9, BJT_IS=2e-14, BJT_BR=4; // CC: fonte Norton com resistência paralela de 1 MΩ; capacitor em DC: fuga de 1 GΩ.
 const LEDCOLORS={
   red:   {name:"vermelho",hex:"#FF3B30",vf:1.8},
   orange:{name:"laranja", hex:"#FF9500",vf:2.0},
@@ -1027,27 +1027,48 @@ function zenerModel(v,vz){
   return{i:f.i-ZB_IS*(eb-1),g:f.g+ZB_IS/ZB_VT*eb,u};
 }
 function linSolve(A,b,n){
+  if(n===0)return new Float64Array(0);
+  const M=A.slice(), rhs=b.slice();
+  let scale=0;
+  for(let i=0;i<M.length;i++){
+    if(!Number.isFinite(M[i]))return null;
+    scale=Math.max(scale,Math.abs(M[i]));
+  }
+  for(let i=0;i<rhs.length;i++)if(!Number.isFinite(rhs[i]))return null;
+  if(scale===0)return null;
+  const threshold=Math.max(1e-24,scale*1e-14);
   for(let k=0;k<n;k++){
-    let piv=k,mx=Math.abs(A[k*n+k]);
-    for(let i=k+1;i<n;i++){const v=Math.abs(A[i*n+k]);if(v>mx){mx=v;piv=i;}}
-    if(mx<1e-15)continue;
-    if(piv!==k){for(let j=k;j<n;j++){const t=A[k*n+j];A[k*n+j]=A[piv*n+j];A[piv*n+j]=t;}
-      const t=b[k];b[k]=b[piv];b[piv]=t;}
-    const d=A[k*n+k];
+    let piv=k,mx=Math.abs(M[k*n+k]);
     for(let i=k+1;i<n;i++){
-      const f=A[i*n+k]/d;if(f===0)continue;
-      for(let j=k;j<n;j++)A[i*n+j]-=f*A[k*n+j];
-      b[i]-=f*b[k];
+      const v=Math.abs(M[i*n+k]);
+      if(v>mx){mx=v;piv=i;}
+    }
+    if(!Number.isFinite(mx)||mx<threshold)return null;
+    if(piv!==k){
+      for(let j=k;j<n;j++){const t=M[k*n+j];M[k*n+j]=M[piv*n+j];M[piv*n+j]=t;}
+      const t=rhs[k];rhs[k]=rhs[piv];rhs[piv]=t;
+    }
+    const d=M[k*n+k];
+    for(let i=k+1;i<n;i++){
+      const f=M[i*n+k]/d;
+      if(f===0)continue;
+      M[i*n+k]=0;
+      for(let j=k+1;j<n;j++)M[i*n+j]-=f*M[k*n+j];
+      rhs[i]-=f*rhs[k];
     }
   }
   const x=new Float64Array(n);
   for(let i=n-1;i>=0;i--){
-    let s=b[i];for(let j=i+1;j<n;j++)s-=A[i*n+j]*x[j];
-    const d=A[i*n+i];x[i]=Math.abs(d)>1e-15?s/d:0;
+    let s=rhs[i];
+    for(let j=i+1;j<n;j++)s-=M[i*n+j]*x[j];
+    const d=M[i*n+i];
+    if(!Number.isFinite(d)||Math.abs(d)<threshold)return null;
+    x[i]=s/d;
+    if(!Number.isFinite(x[i]))return null;
   }
   return x;
 }
-function stampAll(dt,V,G,b,n){
+function stampAll(dt,V,G,b,n,transient=true){
   const addG=(i,j,v)=>{if(i>0&&j>0)G[(i-1)*n+(j-1)]+=v;};
   const addB=(i,v)=>{if(i>0)b[i-1]+=v;};
   for(let i=1;i<=n;i++)G[(i-1)*n+(i-1)]+=1e-12;
@@ -1061,7 +1082,7 @@ function stampAll(dt,V,G,b,n){
     else if(c.type==="source"){
       const p=nd[0],m=nd[1];
       if(c._mode==="CC"){
-        const g=1e-6;addG(p,p,g);addG(m,m,g);addG(p,m,-g);addG(m,p,-g);
+        const g=CC_G;addG(p,p,g);addG(m,m,g);addG(p,m,-g);addG(m,p,-g);
         addB(p,ILIM*c._ccDir);addB(m,-ILIM*c._ccDir);
       }else{
         const g=1/RS_SRC;addG(p,p,g);addG(m,m,g);addG(p,m,-g);addG(m,p,-g);
@@ -1074,7 +1095,9 @@ function stampAll(dt,V,G,b,n){
       addG(a,a,g);addG(k,k,g);addG(a,k,-g);addG(k,a,-g);
     }
     else if(c.type==="capacitor"){
-      const g=c.burned?1e-9:c.params.c/dt;
+      // Transiente: Euler implícito i=C·(v-v_anterior)/dt.
+      // Análise estática: capacitor aberto aproximado por fuga de 1 GΩ.
+      const g=c.burned?1e-9:(transient?c.params.c/dt:CAP_GDC);
       const a=nd[0],k=nd[1];
       addG(a,a,g);addG(k,k,g);addG(a,k,-g);addG(k,a,-g);
       if(!c.burned){addB(a,g*c._v);addB(k,-g*c._v);}
@@ -1092,7 +1115,7 @@ function stampAll(dt,V,G,b,n){
         m={i:f.i-ZB_IS*(eb-1),g:f.g+ZB_IS/ZB_VT*eb};c._lim.u=uL;}
       c._lim.v=v;
       const Ieq=m.i-m.g*v;
-      addG(a,a,m.g);addG(k,k,m.g);addG(a,k,-m.g);addG(k,a,m.g);
+      addG(a,a,m.g);addG(k,k,m.g);addG(a,k,-m.g);addG(k,a,-m.g);
       addB(a,-Ieq);addB(k,Ieq);
     }
     else if(c.type==="npn"||c.type==="pnp"){
@@ -1125,7 +1148,7 @@ function stampAll(dt,V,G,b,n){
     }
   }
 }
-function newtonSolve(dt){
+function newtonSolve(dt,transient=true){
   const n=SIM.n;
   if(n<=0){SIM.x=new Float64Array(0);SIM.converged=true;return;}
   let x=SIM.warm.slice();
@@ -1137,12 +1160,17 @@ function newtonSolve(dt){
   for(let it=0;it<60;it++){
     const V=i=>i===0?0:x[i-1];
     const G=new Float64Array(n*n),b=new Float64Array(n);
-    stampAll(dt,V,G,b,n);
+    stampAll(dt,V,G,b,n,transient);
     const xn=linSolve(G,b,n);
-    let delta=0,mx=0;
-    for(let i=0;i<n;i++){delta=Math.max(delta,Math.abs(xn[i]-x[i]));mx=Math.max(mx,Math.abs(xn[i]));}
-    x=xn;
-    if(delta<1e-7*(1+mx)&&it>=1){converged=true;break;}
+    if(!xn)break;
+    let rawDelta=0,mx=0;
+    for(let i=0;i<n;i++){rawDelta=Math.max(rawDelta,Math.abs(xn[i]-x[i]));mx=Math.max(mx,Math.abs(xn[i]));}
+    if(!Number.isFinite(rawDelta))break;
+    // Amortece saltos excessivos para evitar divergência em semicondutores.
+    const alpha=rawDelta>5?5/rawDelta:1;
+    let delta=0;
+    for(let i=0;i<n;i++){const next=x[i]+alpha*(xn[i]-x[i]);delta=Math.max(delta,Math.abs(next-x[i]));x[i]=next;}
+    if(delta<1e-8*(1+mx)&&it>=1){converged=true;break;}
   }
   SIM.x=x;SIM.warm=x.slice();SIM.converged=converged;
 }
@@ -1156,9 +1184,9 @@ function exactEval(commit,dt){
     if(c.type==="resistor"){
       const v=V(nd[0])-V(nd[1]);const i=c.burned?v*1e-9:v/Math.max(.1,c.params.r);
       const p=Math.abs(v*i);
-      Object.assign(res,{v,i,p,state:c.burned?"Queimado":p>0.3?"Aquecendo":"Normal",
-        stateClass:c.burned?"st-danger":p>0.3?"st-warn":"st-ok"});
-      res.warn=!c.burned&&p>0.3;res.inj=[-i,i];
+      Object.assign(res,{v,i,p,state:c.burned?"Queimado":p>0.4?"Sobrecarga térmica": "Normal",
+        stateClass:c.burned?"st-danger":p>0.4?"st-warn":"st-ok"});
+      res.warn=!c.burned&&p>0.4;res.inj=[-i,i];
       c._lastVj={};
     }
     else if(c.type==="switch"){
@@ -1169,7 +1197,7 @@ function exactEval(commit,dt){
     }
     else if(c.type==="source"){
       const vout=V(nd[0])-V(nd[1]);
-      const i=c._mode==="CC"?ILIM*c._ccDir:(c.params.v-vout)/RS_SRC;
+      const i=c._mode==="CC"?ILIM*c._ccDir-CC_G*vout:(c.params.v-vout)/RS_SRC;
       Object.assign(res,{v:vout,vout,i,p:Math.abs(vout*i),mode:c._mode,
         state:c._mode==="CC"?"Limite de corrente (CC)":"Tensão constante (CV)",
         stateClass:c._mode==="CC"?"st-warn":"st-ok"});
@@ -1194,7 +1222,7 @@ function exactEval(commit,dt){
       const i=m.i;let state,cls;
       if(c.burned){state="Queimado";cls="st-danger";}
       else if(c.type==="led"){
-        if(i>0.04){state="Sobrecorrente!";cls="st-danger";}
+        if(i>0.03){state="Sobrecorrente!";cls="st-danger";}
         else if(i>5e-4){state="Aceso";cls="st-ok";}
         else if(v<-0.3){state="Reverso — não conduz";cls="st-warn";}
         else{state="Apagado";cls="st-off";}
@@ -1207,7 +1235,7 @@ function exactEval(commit,dt){
         else{state="Bloqueado";cls="st-off";}
       }
       Object.assign(res,{v,i,p:Math.abs(v*i),state,stateClass:cls,g:m.g});
-      res.warn=!c.burned&&c.type==="led"&&i>0.025;
+      res.warn=!c.burned&&c.type==="led"&&i>0.02;
       res.inj=[-i,i];
       c._lastVj={v,u:c.type==="zener"?-(v+c.params.vz):0};
       c._ss={g:m.g};
@@ -1315,7 +1343,17 @@ function solveStep(dt,commit){
     return;
   }
   for(let outer=0;outer<3;outer++){
-    newtonSolve(dt);
+    newtonSolve(dt,commit);
+    if(!SIM.converged){
+      SIM.pinV=new Map();SIM.gndI=0;
+      for(const c of S.comps.values()){
+        c.res={inj:new Array(TYPES[c.type].pins.length).fill(0),v:null,i:null,p:null,
+          state:"Falha numérica — solução não convergiu",stateClass:"st-danger",warn:true};
+        if(c.type==="led")c._litTarget=0;
+      }
+      for(const w of S.wires.values()){w._I=0;w._va=null;w._vb=null;}
+      return;
+    }
     const V=i=>i===0?0:SIM.x[i-1];
     let changed=false;
     for(const c of S.comps.values()){
@@ -1352,14 +1390,14 @@ function integrateDamage(dt){
     if(c.burned||!c.res)continue;
     if(c.type==="led"){
       const i=c.res.i||0;
-      if(i>0.04){c._dmg=(c._dmg||0)+dt*(i/0.04);
-        if(c._dmg>0.25)burnComp(c,`LED ${c.label} queimou — ${fmtI(i)} excedeu o limite de 30 mA. Use um resistor em série para limitar a corrente.`);}
+      if(i>0.03){c._dmg=(c._dmg||0)+dt*(i/0.03);
+        if(c._dmg>0.25)burnComp(c,`LED ${c.label} danificado — ${fmtI(i)} excedeu o limite simplificado de 30 mA. Use um resistor em série para limitar a corrente.`);}
       else c._dmg=Math.max(0,(c._dmg||0)-dt*0.5);
     }
     else if(c.type==="resistor"){
       const p=c.res.p||0;
-      if(p>1.5){c._dmg=(c._dmg||0)+dt*(p/1.5);
-        if(c._dmg>0.5)burnComp(c,`Resistor ${c.label} queimou — dissipação de ${fmtP(p)} acima do limite (½ W).`);}
+      if(p>0.5){c._dmg=(c._dmg||0)+dt*(p/0.5);
+        if(c._dmg>0.25)burnComp(c,`Resistor ${c.label} queimou — dissipação de ${fmtP(p)} acima da potência nominal de ½ W.`);}
       else c._dmg=Math.max(0,(c._dmg||0)-dt*0.5);
     }
     else if(c.type==="capacitor"&&c.params.elec){
@@ -1393,7 +1431,7 @@ function estimateTau(cap){
     const nd=c._nodes;
     if(c.type==="resistor")pair(nd[0],nd[1],c.burned?1e-9:1/Math.max(.1,c.params.r));
     else if(c.type==="switch")pair(nd[0],nd[1],c.params.closed?100:1e-9);
-    else if(c.type==="source")pair(nd[0],nd[1],c._mode==="CC"?1e-6:1/RS_SRC);
+    else if(c.type==="source")pair(nd[0],nd[1],c._mode==="CC"?CC_G:1/RS_SRC);
     else if(c.type==="capacitor")pair(nd[0],nd[1],1e-9);
     else if(c.type==="led"||c.type==="diode"||c.type==="zener")pair(nd[0],nd[1],c.burned?1e-9:(c._ss?c._ss.g:1e-9));
     else if(c.type==="npn"||c.type==="pnp"){
@@ -1407,6 +1445,7 @@ function estimateTau(cap){
   const a=cap._nodes[0],k=cap._nodes[1];
   if(a>0)b[a-1]+=1;if(k>0)b[k-1]-=1;
   const x=linSolve(G,b,n);
+  if(!x)return null;
   const va=a>0?x[a-1]:0,vk=k>0?x[k-1]:0;
   const Rth=va-vk;
   const val=isFinite(Rth)&&Rth>0&&Rth<1e11?Rth*cap.params.c:null;
@@ -2257,7 +2296,7 @@ function buildProps(){
       <div class="pp-actions">
         <button class="btn danger" id="actDel"><svg class="ic"><use href="#i-trash"/></svg>Excluir fio</button>
       </div>
-      <div class="pp-note">A direção das partículas mostra o sentido da corrente convencional (+ → −).</div>`;
+      <div class="pp-note">A tensão nos terminais é nodal. Em malhas formadas apenas por fios ideais, a divisão de corrente entre fios não é única; a corrente desenhada nos fios de malhas é uma estimativa, não uma medição física determinada.</div>`;
     const sw=$("wireSwatches");
     for(const col of WIRECOLORS){
       const b=document.createElement("button");
@@ -2310,7 +2349,7 @@ function buildProps(){
       <div class="pp-read"><span>Energia ½CV²</span><b id="rv2">—</b></div>
       <div class="pp-read"><span>τ = R·C (estimado)</span><b id="rv3">—</b></div>`;
     extra=`<div class="bar cy"><i id="chargeBar"></i></div><div class="bar-label"><span>carga</span><span id="chargePct">0%</span></div>
-      <div class="pp-note">Eletrolítico tem polaridade: o pino <b>+</b> deve ficar no lado de maior tensão, senão ele estoura!</div>`;
+      <div class="pp-note">No transitório é usado Euler implícito. Em análise estática o capacitor é aproximado por fuga de 1 GΩ. A tensão nominal e o modelo térmico/ESR não estão parametrizados; a proteção de polaridade é didática.</div>`;
     propFields=[["rv0",r=>fmtV(r.v)],["rv1",r=>fmtI(r.i)],["rv2",r=>sig((r.energy||0)*1e6)+" µJ"],
       ["rv3",()=>{const tau=estimateTau(c);return tau!=null?fmtTime(tau):"—";}]];
   }
@@ -2320,13 +2359,13 @@ function buildProps(){
       <div class="pp-read"><span>Tensão direta Vf</span><b class="cy" id="rv1">—</b></div>
       <div class="pp-read"><span>Brilho</span><b id="rv2">—</b></div>`;
     extra=`<div class="bar cy"><i id="litBar"></i></div><div class="bar-label"><span>brilho</span><span>máx 30 mA</span></div>
-      <div class="pp-note">Use sempre um resistor em série. Acima de ~40 mA contínuos, o LED queima e vira circuito aberto.</div>`;
+      <div class="pp-note">Use sempre um resistor em série. O limite de 30 mA e o dano por tempo são aproximações didáticas, não um modelo térmico do encapsulamento.</div>`;
     propFields=[["rv0",r=>fmtI(r.i)],["rv1",r=>fmtV(r.v)],["rv2",r=>Math.round(clamp((r.i||0)/.02,0,1)*100)+"%"]];
   }
   else if(c.type==="diode"){
     reads=`<div class="pp-read"><span>Tensão</span><b class="cy" id="rv0">—</b></div>
       <div class="pp-read"><span>Corrente</span><b id="rv1">—</b></div>`;
-    extra=`<div class="pp-note">Conduz no sentido direto com Vf ≈ 0,7 V; bloqueia no reverso. A banda prateada marca o cátodo (K).</div>`;
+    extra=`<div class="pp-note">Modelo exponencial de Shockley com corrente de fuga reversa. A ruptura avalanche não está modelada; não use este componente para validar circuitos próximos da tensão de ruptura. A banda prateada marca o cátodo (K).</div>`;
     propFields=[["rv0",r=>fmtV(r.v)],["rv1",r=>fmtI(r.i)]];
   }
   else if(c.type==="zener"){
@@ -2336,7 +2375,7 @@ function buildProps(){
     reads=`<div class="pp-read"><span>Tensão real</span><b class="cy" id="rv0">—</b></div>
       <div class="pp-read"><span>Corrente</span><b id="rv1">—</b></div>
       <div class="pp-read"><span>Potência</span><b id="rv2">—</b></div>`;
-    extra=`<div class="pp-note">Polarize ao contrário (cátodo no +): ele mantém ≈ Vz sobre si, regulando a tensão.</div>`;
+    extra=`<div class="pp-note">Modelo exponencial com joelho Zener simplificado. Não inclui resistência dinâmica calibrada por peça, potência nominal, autoaquecimento nem tolerância de Vz; use como modelo didático, não para validar um projeto de potência.</div>`;
     propFields=[["rv0",r=>fmtV(r.v)],["rv1",r=>fmtI(r.i)],["rv2",r=>fmtP(r.p||0)]];
   }
   else if(c.type==="npn"||c.type==="pnp"){
@@ -2350,7 +2389,7 @@ function buildProps(){
       <div class="pp-read"><span>V<sub>BE</sub></span><b class="cy" id="rv2">—</b></div>
       <div class="pp-read"><span>V<sub>CE</sub></span><b class="cy" id="rv3">—</b></div>
       <div class="pp-read"><span>I<sub>C</sub> / I<sub>B</sub></span><b id="rv4">—</b></div>`;
-    extra=`<div class="pp-note">Ativa: I<sub>C</sub> ≈ β·I<sub>B</sub> · Saturação: V<sub>CE</sub> ≈ 0,1–0,2 V · Corte: sem correntes. A seta do emissor aponta para fora (NPN) ou para dentro (PNP).</div>`;
+    extra=`<div class="pp-note">Modelo Ebers–Moll simplificado: inclui condução direta e reversa e conserva I<sub>B</sub> + I<sub>C</sub> + I<sub>E</sub> = 0. Não inclui capacitâncias internas, efeito Early, avalanche, autoaquecimento ou variação de β com corrente/temperatura. A seta do emissor aponta para fora (NPN) ou para dentro (PNP).</div>`;
     propFields=[["rv0",r=>fmtI(r.ib)],["rv1",r=>fmtI(r.ic)],["rv2",r=>fmtV(r.vbe)],["rv3",r=>fmtV(r.vce)],
       ["rv4",r=>r.betaForced?sig(r.betaForced,3):"—"]];
   }
@@ -2361,7 +2400,7 @@ function buildProps(){
     reads=`<div class="pp-read"><span>Saída real</span><b class="cy" id="rv0">—</b></div>
       <div class="pp-read"><span>Corrente</span><b id="rv1">—</b></div>
       <div class="pp-read"><span>Potência</span><b id="rv2">—</b></div>`;
-    extra=`<div class="pp-note">Fonte de bancada com limite de corrente de 3 A: em curto ela entra em modo <b>CC</b> e protege o circuito.</div>`;
+    extra=`<div class="pp-note">Modelo equivalente de Thévenin (0,1 Ω) e limite CC de 3 A. A saída CC usa uma fonte Norton com fuga paralela de 1 MΩ; não representa resposta dinâmica, ripple ou proteção térmica de uma fonte física.</div>`;
     propFields=[["rv0",r=>fmtV(r.vout)],["rv1",r=>fmtI(r.i)],["rv2",r=>fmtP(r.p||0)]];
   }
   else if(c.type==="switch"){
@@ -2369,7 +2408,7 @@ function buildProps(){
       <div class="seg" id="segSw"><button data-v="0" class="${!c.params.closed?"on":""}">Aberto</button><button data-v="1" class="${c.params.closed?"on":""}">Fechado</button></div></div>`;
     reads=`<div class="pp-read"><span>Tensão</span><b class="cy" id="rv0">—</b></div>
       <div class="pp-read"><span>Corrente</span><b id="rv1">—</b></div>`;
-    extra=`<div class="pp-note">Clique no corpo do interruptor na bancada para abrir/fechar. Fechado ≈ 0,01 Ω; aberto não conduz.</div>`;
+    extra=`<div class="pp-note">Modelo resistivo: fechado ≈ 0,01 Ω; aberto ≈ 1 GΩ. Não representa arco, bounce nem capacidade de interrupção.</div>`;
     propFields=[["rv0",r=>fmtV(r.v)],["rv1",r=>fmtI(r.i)]];
   }
   else if(c.type==="gnd"){
@@ -2810,7 +2849,7 @@ function updateStatusChips(){
   const sc=$("solveChip");
   if(!SIM.hasGnd){sc.className="schip";sc.querySelector("span:last-child").textContent="sem fonte";}
   else if(SIM.converged){sc.className="schip ok";sc.querySelector("span:last-child").textContent="estável";}
-  else{sc.className="schip warn";sc.querySelector("span:last-child").textContent="convergindo";}
+  else{sc.className="schip warn";sc.querySelector("span:last-child").textContent="falha numérica";sc.title="A solução não convergiu; confira conexões, componentes e valores.";}
 }
 
 /* ================================================================
@@ -2822,8 +2861,10 @@ function frame(now){
   lastFrame=now;
   if(S.graphDirty)rebuildGraph();
   if(S.running){
-    const advance=dtReal*S.timescale;
-    const steps=clamp(Math.ceil(advance/0.002),1,16);
+    // Limita o avanço por quadro e mantém passos transitórios de até 2 ms.
+    // Em velocidade extrema, o tempo simulado desacelera em vez de degradar a integração.
+    const advance=Math.min(dtReal*S.timescale,0.256);
+    const steps=clamp(Math.ceil(advance/0.002),1,128);
     const h=advance/steps;
     for(let i=0;i<steps;i++)solveStep(h,true);
   }else if(S.needStatic){
