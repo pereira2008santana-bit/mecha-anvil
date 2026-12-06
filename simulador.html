@@ -22,7 +22,7 @@
    - Este bloco carrega primeiro de propósito: se uma versão mais nova foi baixada e guardada
      neste navegador, ela roda (dentro de um iframe) no lugar desta.
    ============================================================================ */
-const APP_VERSION="1.1.1";
+const APP_VERSION="1.2.0";
 try{document.title="Mecha Anvil v"+APP_VERSION;}catch(e){}
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
@@ -50,7 +50,7 @@ function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(
 <title>Mecha Anvil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#070D16; --bg2:#0B1524;
@@ -367,6 +367,172 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   .sim-status{margin-left:0}
 }
 </style>
+<style id="ui-pro">
+/* ===== MECHA ANVIL · interface (teste) — prancheta técnica: cromo de aço neutro, tela em cianótipo, latão como único destaque ===== */
+:root{
+ --steel-0:#161A1F;--steel-1:#1D2228;--steel-2:#262C33;--steel-3:#303842;
+ --rule:#2E353E;--rule-2:#414B57;
+ --paper:#E9EEF2;--mist:#9BA8B5;--dim:#6E7B88;
+ --brass:#E5AE42;--brass-d:#C8932C;--on-brass:#1C1503;
+ --bg:var(--steel-0);--bg2:#12334F;--surface:var(--steel-1);--surface2:var(--steel-2);--surface3:var(--steel-3);
+ --line:var(--rule);--line2:var(--rule-2);--line3:#55616F;
+ --ink:var(--paper);--muted:var(--mist);--faint:var(--dim);
+ --cyan:var(--brass);--cyan-d:var(--brass-d);--blue:#6FB1E8;
+ --ok:#5BC48A;--warn:#F29D4B;--danger:#E5594F;--info:#6FB1E8;
+ --body:"Barlow",system-ui,sans-serif;--disp:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;
+ --pal-w:224px;--props-w:300px;--top-h:48px;
+}
+html,body{font-family:var(--body)}
+body{font-size:13.5px;background:var(--steel-0);color:var(--paper);font-variant-numeric:tabular-nums}
+svg.ic{width:17px;height:17px;stroke-width:1.6}
+::selection{background:rgba(229,174,66,.32)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:1px;border-radius:4px}
+.scroll{scrollbar-width:thin;scrollbar-color:#3A424C transparent}
+.scroll::-webkit-scrollbar{width:10px}.scroll::-webkit-scrollbar-track{background:transparent}
+.scroll::-webkit-scrollbar-thumb{background:#3A424C;border:3px solid var(--steel-1);border-radius:6px}
+.scroll::-webkit-scrollbar-thumb:hover{background:#4C5662}
+/* barra superior */
+#topbar{background:var(--steel-1);border-bottom:1px solid var(--rule);padding:0 12px 0 14px;gap:6px}
+#topbar::before{display:none}
+.brand{gap:10px}
+.brand .mark{width:28px;height:28px;filter:none}
+.brand h1{font-family:var(--disp);font-size:18px;font-weight:600;letter-spacing:.01em;background:none;-webkit-text-fill-color:var(--paper);color:var(--paper)}
+.brand small{display:none}
+.top-group{gap:2px;margin-left:16px;padding-left:16px;border-left:1px solid var(--rule)}
+.top-group #importBtn{margin-left:10px}
+.top-group #clearBtn{margin-left:10px}
+.vsep{background:var(--rule);height:22px;margin:0 8px}
+.btn{height:32px;border:1px solid transparent;background:transparent;color:var(--mist);border-radius:4px;box-shadow:none;font-family:var(--body);font-weight:500;font-size:13px}
+.btn:hover{background:var(--steel-2);color:var(--paper);border-color:transparent;box-shadow:none;transform:none}
+.btn:active{background:var(--steel-3);transform:none}
+.btn.icon{width:32px}
+.btn.danger:hover{background:rgba(229,89,79,.14);color:#FF8F86;box-shadow:none}
+.btn.primary{height:32px;padding:0 16px 0 12px;border:none;border-radius:4px;background:var(--brass);color:var(--on-brass);font-family:var(--body);font-weight:600;font-size:13px;box-shadow:none}
+.btn.primary:hover{background:#F0BC58;color:var(--on-brass);transform:none;filter:none}
+.btn.primary.running{background:transparent;color:var(--paper);border:1px solid var(--rule-2)}
+.btn.primary.running:hover{background:var(--steel-2);color:var(--paper)}
+.select-wrap select{height:32px;border-radius:4px;border:1px solid var(--rule);background:var(--steel-0);font-family:var(--body);font-size:13px;color:var(--paper);padding-left:10px}
+.select-wrap select:hover{border-color:var(--rule-2)}
+/* painéis laterais */
+aside{background:var(--steel-1)}
+#palette{border-right:1px solid var(--rule)}
+#props{border-left:1px solid var(--rule)}
+.panel-head{padding:16px 16px 8px}
+.panel-head h2{font-family:var(--disp);font-size:15px;font-weight:600;letter-spacing:.01em;text-transform:none;color:var(--paper)}
+.panel-head p{font-size:12px;color:var(--mist);margin-top:3px}
+#palette .panel-head p{display:none}
+.panel-scroll{padding:0 8px 16px}
+.pal-group{margin-top:12px}
+.pal-group h3{font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mist);padding:6px 8px;margin-bottom:2px;border-bottom:1px solid var(--rule)}
+.card{gap:12px;padding:5px 8px;margin:0;border:0;border-left:2px solid transparent;border-radius:0 4px 4px 0;background:transparent;position:relative}
+.card:hover{background:var(--steel-2);transform:none;box-shadow:none}
+.card.armed{background:var(--steel-2);border-left-color:var(--brass);box-shadow:none;animation:none}
+.card canvas{width:60px;height:38px;background:#DDE1E6;border:1px solid #C3CAD2;border-radius:3px;flex:none}
+.card b{font-size:13.5px;font-weight:500;color:var(--paper)}
+.card small{display:none}
+/* área de trabalho */
+#stage{background:#9DAAB7}
+#demoChip{background:rgba(29,34,40,.96);border:1px solid var(--rule-2);border-left-width:1px;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:330px;backdrop-filter:none;padding:10px 32px 10px 12px;animation:none}
+#demoChip b{font-family:var(--disp);font-size:14px;font-weight:600;color:var(--paper)}
+#demoChip b svg.ic{color:var(--brass)}
+#demoChip p{color:var(--mist);font-size:12.5px;line-height:1.5}
+#placeHint{background:rgba(29,34,40,.97);border:1px solid var(--rule-2);color:var(--paper);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.35);padding:8px 14px;font-size:12.5px}
+kbd{font-family:var(--body);font-weight:600;background:var(--steel-3);border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:3px;color:var(--paper)}
+#zoomCluster{background:var(--steel-1);border:1px solid var(--rule-2);border-radius:4px;padding:0;gap:0;backdrop-filter:none;overflow:hidden}
+#zoomCluster .btn{border-radius:0;height:30px;width:30px;border-right:1px solid var(--rule)}
+#zoomCluster .btn:last-child{border-right:0}
+#zoomPct{color:var(--paper);font-size:12.5px;font-weight:500;min-width:54px;border-right:1px solid var(--rule);line-height:30px}
+#helpCard{background:rgba(29,34,40,.98);border:1px solid var(--rule-2);border-radius:8px;box-shadow:0 14px 36px rgba(0,0,0,.5);backdrop-filter:none;animation:none}
+#helpCard h3{font-family:var(--disp);font-size:15px;font-weight:600;color:var(--paper)}
+#helpCard h3 svg.ic{color:var(--brass)}
+#helpCard li{color:var(--mist);font-size:12.8px}
+#helpCard li b{color:var(--paper);font-weight:600}
+#helpCard li::before,#helpCard li:nth-child(n)::before{background:var(--brass);width:4px;height:4px;border-radius:50%;top:11px;left:5px}
+#helpCard .keys{border-top:1px solid var(--rule);font-size:12.5px}
+#helpCard .fine{color:var(--dim);font-family:var(--body)}
+#tooltip{background:rgba(22,26,31,.97);border:1px solid var(--rule-2);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:none;padding:10px 12px}
+#tooltip .tt-title{font-family:var(--disp);font-size:14px;font-weight:600;color:var(--paper)}
+#tooltip .tt-row{font-size:12.5px;color:var(--mist)}
+#tooltip .tt-row b,#tooltip .tt-row b.cy{font-family:var(--body);font-weight:600;font-size:13px;color:var(--paper)}
+#tooltip .tt-hint{border-top:1px solid var(--rule);color:var(--dim);font-size:12px}
+.tt-state{font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:0;border-radius:3px;padding:2px 8px}
+/* inspetor */
+#propsBody{padding:2px 16px 20px}
+.pp-head{padding:4px 0 14px;gap:10px;border-bottom:0}
+.pp-head .pp-t b{font-family:var(--disp);font-size:16px;font-weight:600;color:var(--paper)}
+.pp-head .pp-t small{font-size:12px;letter-spacing:0;text-transform:none;color:var(--mist)}
+.pp-badge{width:30px;height:30px;border-radius:4px;font-family:var(--disp);font-size:13px;font-weight:700}
+.pp-name,.pp-num,.pp-unit{background:var(--steel-0);border:1px solid var(--rule);border-radius:4px;height:32px;color:var(--paper);font-family:var(--body);font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.pp-name:hover,.pp-num:hover,.pp-unit:hover{border-color:var(--rule-2)}
+.pp-name:focus,.pp-num:focus,.pp-unit:focus{border-color:var(--brass);outline:none;box-shadow:0 0 0 1px var(--brass)}
+.pp-sec{padding:14px 0 6px;border-top:1px solid var(--rule)}
+.pp-sec>label{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mist);margin-bottom:8px}
+.seg{background:var(--steel-0);border:1px solid var(--rule);border-radius:4px;padding:2px;gap:2px}
+.seg button{border-radius:3px;font-family:var(--body);font-weight:500;font-size:12.5px;color:var(--mist)}
+.seg button:hover{color:var(--paper)}
+.seg button.on{background:var(--steel-3);color:var(--paper);box-shadow:none}
+.swatch{border-radius:4px}
+.swatch.on{border-color:transparent;box-shadow:0 0 0 2px var(--steel-1),0 0 0 4px var(--brass)}
+.pp-reads{background:transparent;border:0;border-top:1px solid var(--rule);border-radius:0;padding:6px 0 0;margin-top:14px}
+.pp-read{font-size:13px;padding:6px 0;border-bottom:1px solid rgba(46,53,62,.6);color:var(--mist)}
+.pp-read b,.pp-read b.cy{font-family:var(--body);font-weight:600;font-size:13.5px;color:var(--paper)}
+.pp-status{margin-top:12px}
+.pp-note{background:none;border:0;border-radius:0;padding:12px 0 0;color:var(--dim);font-size:12.3px;line-height:1.55}
+.pp-note b{color:var(--mist)}
+.pp-actions{margin-top:16px;gap:6px}
+.pp-actions .btn{border:1px solid var(--rule-2);color:var(--paper);height:32px}
+.pp-actions .btn:hover{background:var(--steel-2)}
+.pp-actions .btn.danger{color:var(--mist)}
+.pp-actions .btn.danger:hover{background:rgba(229,89,79,.14);border-color:rgba(229,89,79,.5);color:#FF8F86}
+.pp-repair{box-shadow:none;border-radius:4px;background:var(--ok);color:#06210F}
+.pp-empty-hero{text-align:left;padding:2px 0 14px}
+.pp-empty-hero .ring{display:none}
+.pp-empty-hero p{color:var(--mist);font-size:13px;line-height:1.55}
+.tips{display:none}
+.bar{background:var(--steel-3);height:4px;border-radius:2px}
+.bar-label{font-family:var(--body);color:var(--dim);font-size:11.5px}
+input[type=range]{--acc:var(--brass)!important}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--acc) var(--p),#3A424C var(--p))}
+input[type=range]::-webkit-slider-thumb{width:13px;height:13px;margin-top:-5px;background:var(--paper);border:0;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--acc) var(--p),#3A424C var(--p))}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--paper);border:0}
+/* barra inferior */
+#simbar{background:var(--steel-1);border-top:1px solid var(--rule);padding:8px 16px;gap:22px}
+.time-chip{background:transparent;border:0;color:var(--paper);font-family:var(--body);font-size:13.5px;font-weight:600;text-align:left;min-width:92px;padding:0}
+.time-chip small{color:var(--dim);font-size:13px;font-weight:500}
+.ctl{gap:10px}
+.ctl label{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mist)}
+.ctl .chip{background:transparent;border:0;color:var(--paper);font-family:var(--body);font-size:13px;font-weight:600;padding:0;min-width:40px;text-align:left}
+.switch .lbl,.switch span.lbl{font-size:12.5px;color:var(--mist)}
+.switch .pill{background:var(--steel-3);border-color:var(--rule-2);border-radius:99px}
+.switch input:checked+.pill{background:var(--brass-d);border-color:var(--brass-d)}
+.switch input:checked+.pill::after{background:var(--paper)}
+.schip{background:transparent;border:0;color:var(--mist);font-family:var(--body);font-size:12.5px;padding:4px 8px;border-radius:4px}
+.schip.bad,.schip.warn{border:0}
+.schip.bad:hover{background:var(--steel-2)}
+#simbar:not(.show-fx) .ctl.fx{display:none}
+#fxBtn{height:28px;padding:0 10px;font-size:12.5px}
+#simbar.show-fx #fxBtn{background:var(--steel-3);color:var(--paper)}
+/* avisos */
+.toast{background:var(--steel-2);border:1px solid var(--rule-2);border-left-width:3px;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:13px}
+.toast .t-msg{color:var(--paper)}
+.toast .t-act{color:var(--brass);font-weight:600}
+#dragGhost{background:var(--steel-2);border:1px solid var(--brass);border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#dragGhost span{color:var(--paper)}
+.cap-charts .cc-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 6px}
+.cap-charts .cc-head+.cc-head,.cap-charts canvas+.cc-head{margin-top:16px}
+.cc-title{font-size:12.5px;font-weight:500;color:var(--mist)}
+.cc-read{font-size:13px;font-weight:600;color:var(--paper);font-variant-numeric:tabular-nums}
+.cc-seg{margin-bottom:8px}
+.cap-chart{display:block;width:100%;height:124px;background:var(--steel-0);border:1px solid var(--rule);border-radius:4px;cursor:crosshair}
+.btn.primary.running,.btn.primary.running:hover{box-shadow:none}
+.pp-badge{background:var(--steel-3)!important;color:var(--paper);border:1px solid var(--rule-2)}
+.ctl input[type=range]{width:88px}
+#simbar{gap:18px;row-gap:8px}
+@media (max-width:1280px){:root{--pal-w:204px;--props-w:276px}}
+@media (max-width:1120px){:root{--pal-w:84px}.panel-head{padding:14px 2px 6px}.panel-head h2{text-align:center;font-size:11px}.pal-group h3{text-align:center}.card{justify-content:center;border-left-color:transparent;padding:5px 4px}}
+@media (max-width:940px){:root{--props-w:244px}}
+</style>
 </head>
 <body>
 
@@ -397,11 +563,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 
 <header id="topbar">
   <div class="brand">
-    <svg class="mark" viewBox="0 0 34 34"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36E2FF"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs>
-      <g stroke="#33E0FF" stroke-width="1.6" opacity=".8"><path d="M9 2v3M17 2v3M25 2v3M9 29v3M17 29v3M25 29v3M2 9h3M2 17h3M2 25h3M29 9h3M29 17h3M29 25h3"/></g>
-      <rect x="5" y="5" width="24" height="24" rx="7" fill="url(#lg1)"/>
-      <path d="M18.5 8.5L11 18h5l-1.5 7.5L22 16h-5l1.5-7.5z" fill="#FFB020" stroke="#0B1524" stroke-width="1"/>
-    </svg>
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="#262C33" stroke="#414B57"/><path d="M5.5 10h12.2l4.8 2.4c.6.3.4 1.1-.2 1.1h-3.6c-.6 1.5-1.2 2.3-2.1 2.9v1.7h2.6v2.4H8.9v-2.4h2.7v-1.7c-1.2-.7-1.9-1.7-2.2-2.9H7.1C5.6 13.5 4.7 12.200 5.500 10z" fill="#E5AE42"/></svg>
     <div><h1>Mecha Anvil</h1><small>simulador de circuitos</small></div>
   </div>
   <div class="top-group">
@@ -485,9 +647,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 <footer id="simbar">
   <div class="time-chip"><small>t =</small> <span id="timeVal">0 ms</span></div>
   <div class="ctl"><label>Velocidade</label><input type="range" id="rngSpeed" min="0" max="1" step="0.001" value="0.5"><span class="chip" id="speedVal">×1.0</span></div>
-  <div class="ctl"><label>Fluxo</label><input type="range" id="rngFlow" min="0" max="2" step="0.05" value="1" style="--acc:var(--copper)"><span class="chip" id="flowVal">1.0</span></div>
-  <div class="ctl"><label>Densidade</label><input type="range" id="rngDensity" min="0.4" max="2" step="0.05" value="1" style="--acc:var(--copper)"><span class="chip" id="densityVal">1.0</span></div>
-  <div class="ctl"><label>Brilho</label><input type="range" id="rngGlow" min="0" max="2" step="0.05" value="1" style="--acc:var(--magenta)"><span class="chip" id="glowVal">1.0</span></div>
+  <button class="btn" id="fxBtn" title="Mostrar ou ocultar os ajustes de efeitos visuais">Efeitos</button>
+  <div class="ctl fx"><label>Fluxo</label><input type="range" id="rngFlow" min="0" max="2" step="0.05" value="1" style="--acc:var(--copper)"><span class="chip" id="flowVal">1.0</span></div>
+  <div class="ctl fx"><label>Densidade</label><input type="range" id="rngDensity" min="0.4" max="2" step="0.05" value="1" style="--acc:var(--copper)"><span class="chip" id="densityVal">1.0</span></div>
+  <div class="ctl fx"><label>Brilho</label><input type="range" id="rngGlow" min="0" max="2" step="0.05" value="1" style="--acc:var(--magenta)"><span class="chip" id="glowVal">1.0</span></div>
   <label class="switch"><input type="checkbox" id="tglGrid" checked><span class="pill"></span><span class="lbl">Grade</span></label>
   <label class="switch"><input type="checkbox" id="tglV"><span class="pill"></span><span class="lbl">Tensões</span></label>
   <label class="switch"><input type="checkbox" id="tglI"><span class="pill"></span><span class="lbl">Correntes</span></label>
@@ -539,7 +702,7 @@ function distSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay;const L=dx*dx+dy*dy;
   const qx=ax+dx*t,qy=ay+dy*t;return Math.hypot(px-qx,py-qy);}
 const ex=v=>Math.exp(clamp(v,-80,40));
 
-const WIRECOLORS=["#FF5C5C","#FFB020","#3DDC97","#33E0FF","#7C6CFF","#FF5CA8","#E9EEF6","#5C7089"];
+const WIRECOLORS=["#FF5C5C","#FFB020","#3DDC97","#33E0FF","#7C6CFF","#FF5CA8","#E9EEF6","#5C7089","#9FB6CC"];
 const VT=0.02585, RS_SRC=0.1, ILIM=3, CC_G=1e-6, CAP_GDC=1e-9, BJT_IS=2e-14, BJT_BR=4; // CC: fonte Norton com resistência paralela de 1 MΩ; capacitor em DC: fuga de 1 GΩ.
 const LEDCOLORS={
   red:   {name:"vermelho",hex:"#FF3B30",vf:1.8},
@@ -638,7 +801,7 @@ function dotSprite(hex){
   const key="d"+hex;if(glowCache[key])return glowCache[key];
   const c=document.createElement("canvas");c.width=c.height=24;const g=c.getContext("2d");
   const gr=g.createRadialGradient(12,12,0,12,12,12);
-  gr.addColorStop(0,"rgba(255,255,255,.95)");gr.addColorStop(.3,hexA(hex,.9));gr.addColorStop(1,hexA(hex,0));
+  gr.addColorStop(0,hexA(hex,1));gr.addColorStop(.3,hexA(hex,.9));gr.addColorStop(1,hexA(hex,0));
   g.fillStyle=gr;g.fillRect(0,0,24,24);glowCache[key]=c;return c;
 }
 function resistorBands(R){
@@ -710,7 +873,7 @@ const DRAW={
     const lit=c.burned?0:(c._lit||0),burned=c.burned;
     metal(ctx,-42,0,-15,0);metal(ctx,15,0,42,0);
     if(lit>0.03){
-      ctx.save();ctx.globalCompositeOperation="lighter";
+      ctx.save();ctx.globalCompositeOperation="source-over";
       const r=(26+34*lit)*Math.max(.4,S.glow);
       ctx.globalAlpha=clamp(.6*lit*S.glow,0,1);
       ctx.drawImage(glowSprite(col.hex),2-r,-r,r*2,r*2);ctx.restore();
@@ -866,14 +1029,14 @@ const DRAW={
   },
   gnd(ctx,c){
     metal(ctx,0,-20,0,-1);
-    ctx.strokeStyle="#A9BDD6";ctx.lineWidth=2.6;ctx.lineCap="round";
+    ctx.strokeStyle="#4A5F7A";ctx.lineWidth=2.6;ctx.lineCap="round";
     const ws=[14,9,4];
     for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-ws[i],i*6);ctx.lineTo(ws[i],i*6);ctx.stroke();}
   },
   junction(ctx,c){
     const act=c.res&&c.res.act||0;
     for(const[dx,dy]of[[0,-1],[0,1],[1,0],[-1,0]])metal(ctx,dx*4,dy*4,dx*16,dy*16);
-    if(act>.03){ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.5*act*S.glow;
+    if(act>.03){ctx.save();ctx.globalCompositeOperation="source-over";ctx.globalAlpha=.5*act*S.glow;
       ctx.drawImage(glowSprite("#F5A524"),-16,-16,32,32);ctx.restore();}
     const g=ctx.createRadialGradient(-1.5,-1.5,.5,0,0,6);
     g.addColorStop(0,"#FFD08A");g.addColorStop(1,"#C77E1F");
@@ -1059,7 +1222,7 @@ function diodeModel(v,Is,nvt){const e=ex(v/nvt);return{i:Is*(e-1),g:Is/nvt*e};}
 function zenerModel(v,vz){
   const f=diodeModel(v,D_IS,D_NVT);
   const u=-(v+vz),eb=ex(u/ZB_VT);
-  return{i:f.i-ZB_IS*(eb-1),g:f.g+ZB_IS/ZB_VT*eb,u};
+  return{i:f.i-ZB_IS*eb,g:f.g+ZB_IS/ZB_VT*eb,u};
 }
 function linSolve(A,b,n){
   if(n===0)return new Float64Array(0);
@@ -1147,7 +1310,7 @@ function stampAll(dt,V,G,b,n,transient=true){
         const zm=zenerModel(v,c.params.vz);
         const uL=pnjlim(zm.u,c._lim.u,ZB_VT,ZB_VCRIT);
         const eb=ex(uL/ZB_VT),f=diodeModel(v,D_IS,D_NVT);
-        m={i:f.i-ZB_IS*(eb-1),g:f.g+ZB_IS/ZB_VT*eb};c._lim.u=uL;}
+        m={i:f.i-ZB_IS*eb,g:f.g+ZB_IS/ZB_VT*eb};c._lim.u=uL;}
       c._lim.v=v;
       const Ieq=m.i-m.g*v;
       addG(a,a,m.g);addG(k,k,m.g);addG(a,k,-m.g);addG(k,a,-m.g);
@@ -1527,7 +1690,7 @@ function drawEffects(ctx){
   for(const e of EFFECTS){
     const k=clamp(e.life/e.max,0,1);
     if(e.kind==="spark"){
-      ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=k;
+      ctx.save();ctx.globalCompositeOperation="source-over";ctx.globalAlpha=k;
       const s=3.5;ctx.drawImage(dotSprite(e.color),e.x-s,e.y-s,s*2,s*2);ctx.restore();
     }else if(e.kind==="smoke"){
       ctx.save();ctx.globalAlpha=.22*k;
@@ -1535,7 +1698,7 @@ function drawEffects(ctx){
       g.addColorStop(0,"rgba(160,165,175,.8)");g.addColorStop(1,"rgba(120,125,135,0)");
       ctx.fillStyle=g;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill();ctx.restore();
     }else{
-      ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=k*.8;
+      ctx.save();ctx.globalCompositeOperation="source-over";ctx.globalAlpha=k*.8;
       ctx.strokeStyle=e.color;ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.stroke();ctx.restore();
     }
@@ -1549,9 +1712,13 @@ const cv=$("cv"),ctx=cv.getContext("2d",{alpha:false});
 const stage=$("stage");
 let DPR=1,CW=800,CH=600,gridPattern=null;
 function makeGrid(){
-  const t=document.createElement("canvas");t.width=t.height=20;
-  const g=t.getContext("2d");
-  g.fillStyle="rgba(90,130,180,.16)";g.beginPath();g.arc(10,10,1.1,0,TAU);g.fill();
+  const t=document.createElement("canvas");t.width=t.height=100;
+  const g=t.getContext("2d");g.lineWidth=1;
+  for(let i=0;i<5;i++){
+    g.strokeStyle=i===0?"rgba(42,54,68,.34)":"rgba(42,54,68,.16)";
+    const o=i*20+.5;
+    g.beginPath();g.moveTo(o,0);g.lineTo(o,100);g.moveTo(0,o);g.lineTo(100,o);g.stroke();
+  }
   gridPattern=ctx.createPattern(t,"repeat");
 }
 function resize(){
@@ -1568,14 +1735,14 @@ function snap(v){return S.grid?Math.round(v/10)*10:Math.round(v);}
 
 function render(time,dtReal){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.fillStyle="#0B1524";ctx.fillRect(0,0,CW,CH);
+  ctx.fillStyle="#9DAAB7";ctx.fillRect(0,0,CW,CH);
   const ax=CW*.22+Math.sin(time*.07)*70,ay=CH*.3+Math.cos(time*.05)*40;
   let g=ctx.createRadialGradient(ax,ay,0,ax,ay,CW*.55);
-  g.addColorStop(0,"rgba(51,224,255,.05)");g.addColorStop(1,"rgba(51,224,255,0)");
+  g.addColorStop(0,"rgba(51,224,255,0)");g.addColorStop(1,"rgba(51,224,255,0)");
   ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
   const bx=CW*.8+Math.cos(time*.06)*60,by=CH*.75+Math.sin(time*.04)*50;
   g=ctx.createRadialGradient(bx,by,0,bx,by,CW*.5);
-  g.addColorStop(0,"rgba(255,92,168,.035)");g.addColorStop(1,"rgba(255,92,168,0)");
+  g.addColorStop(0,"rgba(255,92,168,0)");g.addColorStop(1,"rgba(255,92,168,0)");
   ctx.fillStyle=g;ctx.fillRect(0,0,CW,CH);
 
   const shx=S.shake?(Math.random()-.5)*S.shake:0,shy=S.shake?(Math.random()-.5)*S.shake:0;
@@ -1595,7 +1762,7 @@ function render(time,dtReal){
     const hot=w===hoverW||w===selW;
     const heat=clamp((Math.abs(w._I||0)-1.5)/1.5,0,1);
     if(hot||heat>.05){
-      ctx.save();ctx.globalCompositeOperation="lighter";
+      ctx.save();ctx.globalCompositeOperation="source-over";
       ctx.strokeStyle=heat>.05?hexA("#FF6030",.25+.3*heat):hexA(w.color,.3);
       ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";
       tracePath(ctx,w._pts);ctx.stroke();ctx.restore();
@@ -1604,7 +1771,7 @@ function render(time,dtReal){
     ctx.strokeStyle=shade(w.color,-.55);ctx.lineWidth=4.6;tracePath(ctx,w._pts);ctx.stroke();
     ctx.strokeStyle=w===selW?"#EAFBFF":w.color;ctx.lineWidth=hot?2.8:2.2;tracePath(ctx,w._pts);ctx.stroke();
   }
-  ctx.save();ctx.globalCompositeOperation="lighter";
+  ctx.save();ctx.globalCompositeOperation="source-over";
   for(const w of S.wires.values()){
     if(!w._pts)continue;
     const I=w._I||0,aI=Math.abs(I);
@@ -1630,7 +1797,7 @@ function render(time,dtReal){
     const[cid,p]=key.split(":");const c=S.comps.get(cid);if(!c)continue;
     const pw=pinWorld(c,+p);
     ctx.fillStyle="#FFC46B";ctx.beginPath();ctx.arc(pw.x,pw.y,3.2,0,TAU);ctx.fill();
-    ctx.strokeStyle="#0B1524";ctx.lineWidth=1.2;ctx.stroke();
+    ctx.strokeStyle="#DDE1E6";ctx.lineWidth=1.2;ctx.stroke();
   }
 
   const hoverC=S.hover&&S.hover.kind==="comp"?S.hover.c:null;
@@ -1654,12 +1821,12 @@ function render(time,dtReal){
       const isFrom=S.wiring&&S.wiring.c===c.id&&S.wiring.p===i;
       const r=isHover||isFrom?6:4.4;
       if(wiringActive||isHover){
-        ctx.save();ctx.globalCompositeOperation="lighter";
+        ctx.save();ctx.globalCompositeOperation="source-over";
         const pulse=.5+.5*Math.sin(time*5);
         ctx.strokeStyle=isFrom?hexA("#FFB020",.9):isHover?hexA("#3DDC97",.9):hexA("#33E0FF",.25+.3*pulse);
         ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(pw.x,pw.y,r+3.5+pulse*1.5,0,TAU);ctx.stroke();ctx.restore();
       }
-      ctx.fillStyle=connected?"#F5A524":"#0B1524";
+      ctx.fillStyle=connected?"#F5A524":"#DDE1E6";
       ctx.beginPath();ctx.arc(pw.x,pw.y,r,0,TAU);ctx.fill();
       ctx.strokeStyle=isHover?"#3DDC97":isFrom?"#FFB020":"#8FA3B8";
       ctx.lineWidth=1.5;ctx.stroke();
@@ -1678,15 +1845,15 @@ function render(time,dtReal){
     if(S.sel.kind==="comp"){const c=S.comps.get(S.sel.id);if(c)bb=compAABB(c);}
     if(bb){
       const pad=8;
-      ctx.save();ctx.strokeStyle="rgba(51,224,255,.9)";ctx.lineWidth=1.5/S.view.k;
-      ctx.setLineDash([6,4]);ctx.shadowColor="rgba(51,224,255,.5)";ctx.shadowBlur=10;
+      ctx.save();ctx.strokeStyle="rgba(240,185,74,.95)";ctx.lineWidth=1.5/S.view.k;
+      ctx.setLineDash([6,4]);ctx.shadowColor="rgba(240,185,74,.55)";ctx.shadowBlur=10;
       rr(ctx,bb.x0-pad,bb.y0-pad,bb.x1-bb.x0+pad*2,bb.y1-bb.y0+pad*2,8);ctx.stroke();
       ctx.restore();
     }
   }
   if(hoverC&&(!S.sel||S.sel.id!==hoverC.id)){
     const bb=compAABB(hoverC);
-    ctx.strokeStyle="rgba(51,224,255,.28)";ctx.lineWidth=1.2/S.view.k;
+    ctx.strokeStyle="rgba(214,150,30,.7)";ctx.lineWidth=1.2/S.view.k;
     rr(ctx,bb.x0-6,bb.y0-6,bb.x1-bb.x0+12,bb.y1-bb.y0+12,8);ctx.stroke();
   }
 
@@ -1704,20 +1871,20 @@ function render(time,dtReal){
     else if(c.type==="source")val="fonte DC";
     else if(c.type==="diode")val="1N4148";
     else if(c.type==="switch")val=c.params.closed?"fechado":"aberto";
-    ctx.font="600 11px Inter,system-ui,sans-serif";
-    ctx.fillStyle="rgba(233,238,246,.92)";
+    ctx.font="600 11px Barlow,system-ui,sans-serif";
+    ctx.fillStyle="rgba(20,30,45,.92)";
     ctx.fillText(c.label,cx,bb.y1+7);
-    if(val){ctx.font="500 9.5px 'IBM Plex Mono',monospace";
-      ctx.fillStyle=c.burned?"rgba(255,92,92,.9)":"rgba(140,160,184,.85)";
+    if(val){ctx.font="500 11px 'Barlow Semi Condensed',Barlow,sans-serif";
+      ctx.fillStyle=c.burned?"rgba(255,92,92,.9)":"rgba(75,92,115,.95)";
       ctx.fillText(c.burned?val+" · queimado":val,cx,bb.y1+20);}
     if(S.view.k>=.7){
       ctx.font="600 8px 'IBM Plex Mono',monospace";ctx.textBaseline="middle";
       const mark=(i,txt,col)=>{const pw=pinWorld(c,i);
         ctx.fillStyle=col;ctx.fillText(txt,pw.x+pw.dx*11,pw.y+pw.dy*11-7);};
-      if(c.type==="capacitor"&&c.params.elec){mark(0,"+","#7FE7FF");mark(1,"−","#FFB0A0");}
-      else if(c.type==="led"){mark(0,"A","rgba(140,160,184,.6)");mark(1,"K","rgba(140,160,184,.6)");}
-      else if(c.type==="diode"||c.type==="zener"){mark(0,"A","rgba(140,160,184,.55)");mark(1,"K","rgba(140,160,184,.55)");}
-      else if(c.type==="npn"||c.type==="pnp"){mark(0,"B","#9FB4CC");mark(1,"C","#9FB4CC");mark(2,"E","#9FB4CC");}
+      if(c.type==="capacitor"&&c.params.elec){mark(0,"+","#0A6C86");mark(1,"−","#B0402A");}
+      else if(c.type==="led"){mark(0,"A","rgba(75,92,115,.85)");mark(1,"K","rgba(75,92,115,.85)");}
+      else if(c.type==="diode"||c.type==="zener"){mark(0,"A","rgba(75,92,115,.85)");mark(1,"K","rgba(75,92,115,.85)");}
+      else if(c.type==="npn"||c.type==="pnp"){mark(0,"B","#4A5F7A");mark(1,"C","#4A5F7A");mark(2,"E","#4A5F7A");}
       ctx.textBaseline="top";
     }
     if(c.res&&c.res.warn){
@@ -1726,7 +1893,7 @@ function render(time,dtReal){
       ctx.save();ctx.globalAlpha=pulse;
       ctx.fillStyle="#FFB020";
       ctx.beginPath();ctx.moveTo(bx,by-6);ctx.lineTo(bx-6.5,by+5);ctx.lineTo(bx+6.5,by+5);ctx.closePath();ctx.fill();
-      ctx.fillStyle="#0B1524";ctx.font="700 8px Inter,sans-serif";ctx.textBaseline="middle";
+      ctx.fillStyle="#0B1524";ctx.font="700 8px Barlow,sans-serif";ctx.textBaseline="middle";
       ctx.fillText("!",bx,by+1);ctx.restore();ctx.textBaseline="top";
     }
   }
@@ -1744,14 +1911,14 @@ function render(time,dtReal){
         const v=SIM.x[node-1];
         const txt=fmtV(v);
         const w=ctx.measureText(txt).width+10;
-        ctx.fillStyle="rgba(10,22,36,.88)";rr(ctx,pw.x-w/2,pw.y-24,w,14,5);ctx.fill();
-        ctx.strokeStyle="rgba(51,224,255,.35)";ctx.lineWidth=1;ctx.stroke();
-        ctx.fillStyle="#7FE7FF";ctx.textAlign="center";ctx.fillText(txt,pw.x,pw.y-17);
+        ctx.fillStyle="rgba(255,255,255,.96)";rr(ctx,pw.x-w/2,pw.y-24,w,14,5);ctx.fill();
+        ctx.strokeStyle="rgba(10,108,134,.55)";ctx.lineWidth=1;ctx.stroke();
+        ctx.fillStyle="#0A6C86";ctx.textAlign="center";ctx.fillText(txt,pw.x,pw.y-17);
       }
     }
     for(const c of S.comps.values())if(c.type==="gnd"){
       const bb=compAABB(c);
-      ctx.fillStyle="rgba(61,220,151,.8)";ctx.textAlign="center";
+      ctx.fillStyle="rgba(18,140,90,.95)";ctx.textAlign="center";
       ctx.fillText("0 V",(bb.x0+bb.x1)/2,bb.y1+16);
     }
   }
@@ -1762,9 +1929,9 @@ function render(time,dtReal){
       const p=pointAt(w,w._len/2);
       const txt=fmtI(Math.abs(w._I));
       const tw=ctx.measureText(txt).width+10;
-      ctx.fillStyle="rgba(24,18,8,.88)";rr(ctx,p.x-tw/2,p.y-7,tw,14,5);ctx.fill();
+      ctx.fillStyle="rgba(255,247,232,.97)";rr(ctx,p.x-tw/2,p.y-7,tw,14,5);ctx.fill();
       ctx.strokeStyle="rgba(255,176,32,.4)";ctx.lineWidth=1;ctx.stroke();
-      ctx.fillStyle="#FFD9A0";ctx.fillText(txt,p.x,p.y);
+      ctx.fillStyle="#8A4B00";ctx.fillText(txt,p.x,p.y);
     }
   }
 
@@ -1788,11 +1955,30 @@ function render(time,dtReal){
         else if(hA)mids=[{x:sB.x,y:sA.y}];else mids=[{x:sA.x,y:sB.y}];
       }
       const pts=[{x:A.x,y:A.y},sA,...mids,sB,{x:gp.x,y:gp.y}];
-      ctx.save();ctx.strokeStyle="rgba(51,224,255,.9)";ctx.lineWidth=2;ctx.lineCap="round";
-      ctx.setLineDash([7,5]);ctx.lineDashOffset=-time*30;
-      tracePath(ctx,pts);ctx.stroke();ctx.restore();
-      ctx.fillStyle="rgba(51,224,255,.9)";ctx.beginPath();ctx.arc(gp.x,gp.y,3.5,0,TAU);ctx.fill();
-      for(const q of(S.wiring.pts||[])){ctx.fillStyle="#FFB020";ctx.fillRect(q.x-3.5,q.y-3.5,7,7);}
+      // Previa do fio: contorno escuro para contraste + traco ambar mais espesso.
+      ctx.save();
+      ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.setLineDash([]);
+      ctx.strokeStyle="rgba(25,35,49,.88)";ctx.lineWidth=6;
+      tracePath(ctx,pts);ctx.stroke();
+      ctx.strokeStyle="#FFD166";ctx.lineWidth=3.4;
+      ctx.setLineDash([10,5]);ctx.lineDashOffset=-time*38;
+      ctx.shadowColor="rgba(255,190,65,.8)";ctx.shadowBlur=5;
+      tracePath(ctx,pts);ctx.stroke();
+      ctx.restore();
+
+      // Ponto movel de destino mais evidente.
+      ctx.save();
+      ctx.fillStyle="rgba(255,209,102,.24)";
+      ctx.beginPath();ctx.arc(gp.x,gp.y,8,0,TAU);ctx.fill();
+      ctx.fillStyle="#FFD166";
+      ctx.strokeStyle="#263548";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(gp.x,gp.y,4.2,0,TAU);ctx.fill();ctx.stroke();
+      ctx.restore();
+      for(const q of(S.wiring.pts||[])){
+        ctx.fillStyle="#FFD166";ctx.strokeStyle="#263548";ctx.lineWidth=1.5;
+        ctx.fillRect(q.x-4,q.y-4,8,8);ctx.strokeRect(q.x-4,q.y-4,8,8);
+      }
     }
   }
   if(S.placing&&S.pointer.inside){
@@ -1801,7 +1987,7 @@ function render(time,dtReal){
     ctx.translate(S.ghost.x,S.ghost.y);ctx.rotate(S.placing.rot);
     t.draw(ctx,{type:S.placing.type,params:t.def(),res:null,_lit:S.placing.type==="led"?.5:0,burned:false});
     ctx.restore();
-    ctx.save();ctx.strokeStyle="rgba(51,224,255,.5)";ctx.setLineDash([4,4]);ctx.lineWidth=1.2;
+    ctx.save();ctx.strokeStyle="rgba(240,185,74,.55)";ctx.setLineDash([4,4]);ctx.lineWidth=1.2;
     for(const p of t.pins){const r=rotPt(p.x,p.y,S.placing.rot);
       ctx.beginPath();ctx.arc(S.ghost.x+r.x,S.ghost.y+r.y,5,0,TAU);ctx.stroke();}
     ctx.restore();
@@ -1809,7 +1995,7 @@ function render(time,dtReal){
   ctx.restore();
 
   const vg=ctx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.42,CW/2,CH/2,Math.max(CW,CH)*.78);
-  vg.addColorStop(0,"rgba(4,8,14,0)");vg.addColorStop(1,"rgba(4,8,14,.42)");
+  vg.addColorStop(0,"rgba(4,8,14,0)");vg.addColorStop(1,"rgba(90,100,115,.10)");
   ctx.fillStyle=vg;ctx.fillRect(0,0,CW,CH);
 }
 
@@ -2309,7 +2495,7 @@ function numVal(el){const v=parseFloat(String(el.value).replace(",","."));return
 function setText(id,v){const el=$(id);if(el)el.textContent=v;}
 
 function buildProps(){
-  propFields=[];propLive=null;
+  propFields=[];propLive=null;CAPCH.cap=null;
   const sub=$("propsSub");
   if(!S.sel){
     sub.textContent="visão geral do circuito";
@@ -2412,7 +2598,14 @@ function buildProps(){
       <div class="seg" id="segCap"><button data-v="0" class="${!c.params.elec?"on":""}">Cerâmico</button><button data-v="1" class="${c.params.elec?"on":""}">Eletrolítico</button></div></div>
       <div class="pp-sec"><label>Capacitância</label>
       <input type="range" id="rngC" min="0" max="1" step="0.0005" value="${(Math.log10(clamp(c.params.c,1e-12,1e-2))+12)/10}" style="--acc:var(--info)">
-      <div class="pp-valrow"><input class="pp-num" id="numC"><select class="pp-unit" id="unitC">${Object.keys(CU).map(u=>`<option>${u}</option>`).join("")}</select></div></div>`;
+      <div class="pp-valrow"><input class="pp-num" id="numC"><select class="pp-unit" id="unitC">${Object.keys(CU).map(u=>`<option>${u}</option>`).join("")}</select></div></div>
+      <div class="pp-sec cap-charts">
+        <div class="cc-head"><span class="cc-title">Tensão ao vivo</span><span class="cc-read" id="capLiveRead">—</span></div>
+        <div class="seg cc-seg" id="segWin"><button data-w="2">2 s</button><button data-w="10">10 s</button><button data-w="60">60 s</button></div>
+        <canvas class="cap-chart" id="capLive"></canvas>
+        <div class="cc-head"><span class="cc-title">Curva completa</span><span class="cc-read" id="capFullRead">—</span></div>
+        <canvas class="cap-chart" id="capFull"></canvas>
+      </div>`;
     reads=`<div class="pp-read"><span>Tensão</span><b class="cy" id="rv0">—</b></div>
       <div class="pp-read"><span>Corrente i = C·dv/dt</span><b id="rv1">—</b></div>
       <div class="pp-read"><span>Energia ½CV²</span><b id="rv2">—</b></div>
@@ -2543,6 +2736,16 @@ function buildProps(){
       if(v==null){sync();return;}
       c.params.c=clamp(v*CU[unit.value],1e-12,1e-2);
       rng.value=(Math.log10(c.params.c)+12)/10;sliderFill(rng);sync();afterParamChange();
+    });
+    CAPCH.cap=c;CAPCH.hov.live=CAPCH.hov.full=null;
+    for(const[id,key]of[["capLive","live"],["capFull","full"]]){
+      const cn=$(id);
+      cn.addEventListener("pointermove",e=>{CAPCH.hov[key]=e.clientX-cn.getBoundingClientRect().left;});
+      cn.addEventListener("pointerleave",()=>{CAPCH.hov[key]=null;});
+    }
+    document.querySelectorAll("#segWin button").forEach(b=>{
+      b.classList.toggle("on",+b.dataset.w===CAPCH.win);
+      b.onclick=()=>{CAPCH.win=+b.dataset.w;document.querySelectorAll("#segWin button").forEach(x=>x.classList.toggle("on",x===b));AudioEngine.tick();};
     });
   }
   else if(c.type==="led"){
@@ -2726,7 +2929,7 @@ $("resetSimBtn").onclick=()=>{
   let fixed=0;
   for(const c of S.comps.values()){
     if(c.burned)fixed++;
-    c.burned=false;c._v=0;c._dmg=0;c._smokeUntil=0;c._mode="CV";c._ccDir=1;
+    c.burned=false;c._v=0;c._dmg=0;c._smokeUntil=0;c._mode="CV";c._ccDir=1;c._hist=null;
     c._lastVj=null;c._lit=0;c._litTarget=0;c._ss=null;c.res=null;
   }
   S.graphDirty=true;S.needStatic=true;
@@ -2754,6 +2957,7 @@ $("soundBtn").onclick=()=>{
   saveSettings();
 };
 $("helpBtn").onclick=()=>{$("helpCard").classList.toggle("open");AudioEngine.tick();};
+$("fxBtn").onclick=()=>{$("simbar").classList.toggle("show-fx");AudioEngine.tick();};
 $("helpClose").onclick=()=>{$("helpCard").classList.remove("open");try{localStorage.setItem("fluxolab-help","1");}catch(e){}};
 $("demoClose").onclick=()=>$("demoChip").style.display="none";
 function showDemoChip(title,desc){
@@ -2772,7 +2976,7 @@ const DEMOS={
       const r=placeComp("resistor",350,140,0,{r:220});
       const l=placeComp("led",560,140,0,{color:"red"});
       wire(v,0,r,0,"#FF5C5C");wire(r,1,l,0,"#FFB020");
-      wire(l,1,v,1,"#5C7089");
+      wire(l,1,v,1,"#9FB6CC");
     }},
   divider:{title:"Divisor de tensão",desc:"Dois resistores de 1 kΩ dividem 9 V ao meio. Passe o mouse no nó entre R1 e R2: você deve ler ≈ 4,5 V.",
     build(){
@@ -2780,15 +2984,15 @@ const DEMOS={
       const r1=placeComp("resistor",360,120,0,{r:1000});
       const r2=placeComp("resistor",560,240,Math.PI/2,{r:1000});
       wire(v,0,r1,0,"#FF5C5C");wire(r1,1,r2,0,"#FFB020");
-      wire(r2,1,v,1,"#5C7089");
+      wire(r2,1,v,1,"#9FB6CC");
     }},
-  rc:{title:"Carga RC",desc:"τ = R·C = 10 kΩ × 100 µF = 1 s. Veja o capacitor carregar e a corrente diminuir. Use ↺ para reiniciar e o controle de velocidade para acelerar.",
+  rc:{title:"Carga RC",desc:"τ = R·C = 10 kΩ × 100 µF = 1 s. Veja o capacitor carregar e a corrente diminuir. Selecione C1 para ver os gráficos de tensão. Use ↺ para reiniciar e o controle de velocidade para acelerar.",
     build(){
       const v=placeComp("source",140,300,0,{v:9});
       const r=placeComp("resistor",360,120,0,{r:10000});
       const cp=placeComp("capacitor",560,240,Math.PI/2,{c:100e-6,elec:true});
       wire(v,0,r,0,"#FF5C5C");wire(r,1,cp,0,"#FFB020");
-      wire(cp,1,v,1,"#5C7089");
+      wire(cp,1,v,1,"#9FB6CC");
     }},
   zener:{title:"Regulador Zener",desc:"O Zener de 5,1 V (polarizado ao contrário) estabiliza a tensão sobre a carga de 1 kΩ, mesmo com a fonte em 12 V. Compare os nós!",
     build(){
@@ -2798,8 +3002,8 @@ const DEMOS={
       const z=placeComp("zener",520,250,Math.PI*1.5,{vz:5.1});
       const r2=placeComp("resistor",680,250,Math.PI/2,{r:1000});
       wire(v,0,r,0,"#FF5C5C");wire(r,1,j,3,"#FFB020");
-      wire(j,1,z,1,"#33E0FF");wire(z,0,v,1,"#5C7089");
-      wire(j,2,r2,0,"#33E0FF");wire(r2,1,v,1,"#5C7089");
+      wire(j,1,z,1,"#33E0FF");wire(z,0,v,1,"#9FB6CC");
+      wire(j,2,r2,0,"#33E0FF");wire(r2,1,v,1,"#9FB6CC");
     }},
   sw:{title:"Interruptor + LED",desc:"Clique no interruptor SW1 para ligar e desligar o LED. Ele começa aberto.",
     build(){
@@ -2808,7 +3012,7 @@ const DEMOS={
       const r=placeComp("resistor",500,140,0,{r:220});
       const l=placeComp("led",660,140,0,{color:"green"});
       wire(v,0,s,0,"#FF5C5C");wire(s,1,r,0,"#FFB020");wire(r,1,l,0,"#3DDC97");
-      wire(l,1,v,1,"#5C7089");
+      wire(l,1,v,1,"#9FB6CC");
     }},
   npn:{title:"Chave com transistor",desc:"Com β = 100 o transistor satura e o LED verde acende. Selecione Q1 e diminua β: abaixo de ~40 ele entra em região ativa e o LED esmaece — Iᶜ = β·Iᵇ ao vivo.",
     build(){
@@ -2821,7 +3025,7 @@ const DEMOS={
       wire(v,0,j,3,"#FF5C5C");wire(j,2,rc,0,"#FF5C5C");
       wire(rc,1,l,0,"#FFB020");wire(l,1,q,1,"#3DDC97");
       wire(j,1,rb,0,"#7C6CFF");wire(rb,1,q,0,"#7C6CFF");
-      wire(q,2,v,1,"#5C7089");
+      wire(q,2,v,1,"#9FB6CC");
     }},
 };
 function loadDemo(key,initial){
@@ -2941,8 +3145,10 @@ function frame(now){
     solveStep(1e-6,false);
     S.needStatic=false;
   }
+  if(S.running)recordCaps();
   updateHover();
   syncHint();
+  if(CAPCH.cap)drawCapCharts();
   updateEffects(dtReal);
   render(now/1000,dtReal);
   updateTooltip(now);
@@ -2975,6 +3181,95 @@ async function checkForUpdate(){
     }
     toast("info","Nova versão "+ver+" baixada. Atualizar agora?",{action:"Atualizar",onAction:applyUpdateNow,timeout:20000});
   }catch(e){}
+}
+/* ---------- gráficos do capacitor (histórico de tensão medido pelo simulador) ---------- */
+const CAPCH={cap:null,win:10,hov:{live:null,full:null}};
+function recordCaps(){
+  for(const c of S.comps.values()){
+    if(c.type!=="capacitor"||!c.res||c.res.v==null||!isFinite(c.res.v))continue;
+    const H=c._hist||(c._hist={t:[],v:[]});
+    let n=H.t.length;
+    if(n&&S.t<H.t[n-1]){H.t.length=0;H.v.length=0;n=0;}
+    if(n&&H.t[n-1]>=S.t)continue;
+    H.t.push(S.t);H.v.push(c.res.v);
+    if(H.t.length>6000){
+      const t2=[],v2=[],L=H.t.length-1;
+      for(let i=0;i<L;i+=2){t2.push(H.t[i]);v2.push(H.v[i]);}
+      t2.push(H.t[L]);v2.push(H.v[L]);
+      H.t=t2;H.v=v2;
+    }
+  }
+}
+function niceStep(raw){const e=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/e;return(f<1.5?1:f<3?2:f<7?5:10)*e;}
+function drawCapChart(cv,c,mode){
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return null;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const H=c._hist||{t:[],v:[]},n=H.t.length;
+  const pl=42,pr=10,pt=10,pb=22,pw=w-pl-pr,ph=h-pt-pb;
+  g.font="500 11px Barlow,system-ui,sans-serif";
+  if(n<2){
+    g.fillStyle="#6E7B88";g.textAlign="center";g.textBaseline="middle";
+    g.fillText("Inicie a simulação para ver a curva",w/2,h/2);return null;
+  }
+  let x0,x1,i0=0;
+  if(mode==="live"){
+    x1=Math.max(S.t,H.t[n-1]);x0=x1-CAPCH.win;
+    let a=0,b=n;while(a<b){const m=(a+b)>>1;if(H.t[m]<x0)a=m+1;else b=m;}
+    i0=Math.max(0,a-1);
+  }else{x0=H.t[0];x1=H.t[n-1];if(x1-x0<0.2)x1=x0+0.2;}
+  let lo=0,hi=0;
+  for(let i=i0;i<n;i++){const v=H.v[i];if(v<lo)lo=v;if(v>hi)hi=v;}
+  if(hi-lo<1e-6)hi=lo+1;
+  hi+=(hi-lo)*0.08;if(lo<0)lo-=(hi-lo)*0.04;
+  const ys=niceStep((hi-lo)/3),y0=Math.floor(lo/ys+1e-9)*ys,y1=Math.ceil(hi/ys-1e-9)*ys;
+  const X=t=>pl+(t-x0)/(x1-x0)*pw,Y=v=>pt+ph-(v-y0)/(y1-y0)*ph;
+  g.lineWidth=1;g.textBaseline="middle";g.textAlign="right";
+  for(let k=0;;k++){
+    const y=y0+k*ys;if(y>y1+ys*1e-6)break;
+    const py=Math.round(Y(y))+.5;
+    g.strokeStyle=Math.abs(y)<ys*1e-6?"rgba(255,255,255,.28)":"rgba(255,255,255,.07)";
+    g.beginPath();g.moveTo(pl,py);g.lineTo(w-pr,py);g.stroke();
+    g.fillStyle="#9BA8B5";g.fillText(sig(y,3),pl-6,py);
+  }
+  const xs=niceStep((x1-x0)/4);g.textAlign="center";g.textBaseline="top";
+  for(let t=Math.ceil(x0/xs-1e-9)*xs;t<=x1+xs*1e-6;t+=xs){
+    if(t<0)continue;
+    const px=Math.round(X(t))+.5;
+    if(px<pl-.5||px>w-pr+.5)continue;
+    g.strokeStyle="rgba(255,255,255,.07)";g.beginPath();g.moveTo(px,pt);g.lineTo(px,pt+ph);g.stroke();
+    g.fillStyle="#9BA8B5";g.fillText(t===0?"0":t.toFixed(Math.max(0,-Math.floor(Math.log10(xs)+1e-9)))+" s",px,pt+ph+5);
+  }
+  g.save();g.beginPath();g.rect(pl,pt,pw,ph);g.clip();
+  g.beginPath();
+  for(let i=i0;i<n;i++){const px=X(H.t[i]),py=Y(H.v[i]);if(i===i0)g.moveTo(px,py);else g.lineTo(px,py);}
+  const lx=X(H.t[n-1]),ly=Y(H.v[n-1]),by=Y(Math.max(y0,Math.min(0,y1)));
+  g.strokeStyle="#E5AE42";g.lineWidth=2;g.lineJoin="round";g.stroke();
+  g.lineTo(lx,by);g.lineTo(X(H.t[i0]),by);g.closePath();g.fillStyle="rgba(229,174,66,.13)";g.fill();
+  g.restore();
+  g.fillStyle="#E5AE42";g.beginPath();g.arc(lx,ly,3.2,0,TAU);g.fill();
+  let hover=null;const hx=CAPCH.hov[mode];
+  if(hx!=null&&hx>=pl&&hx<=w-pr){
+    const th=x0+(hx-pl)/pw*(x1-x0);
+    let a=0,b=n-1;while(a<b){const m=(a+b)>>1;if(H.t[m]<th)a=m+1;else b=m;}
+    if(a>0&&Math.abs(H.t[a-1]-th)<Math.abs(H.t[a]-th))a--;
+    if(H.t[a]>=x0){
+      hover={t:H.t[a],v:H.v[a]};
+      const px=X(hover.t),py=Y(hover.v);
+      g.strokeStyle="rgba(233,238,242,.55)";g.setLineDash([3,3]);g.beginPath();g.moveTo(px,pt);g.lineTo(px,pt+ph);g.stroke();g.setLineDash([]);
+      g.fillStyle="#E9EEF2";g.beginPath();g.arc(px,py,3.4,0,TAU);g.fill();
+    }
+  }
+  return{hover};
+}
+function drawCapCharts(){
+  const c=CAPCH.cap;if(!c||!S.comps.has(c.id))return;
+  const a=$("capLive"),b=$("capFull");if(!a||!b)return;
+  const ra=drawCapChart(a,c,"live"),rb=drawCapChart(b,c,"full");
+  const now=c.res&&c.res.v!=null?fmtV(c.res.v):"—";
+  const tx=r=>r&&r.hover?fmtTime(r.hover.t)+"\u2003"+fmtV(r.hover.v):now;
+  for(const[id,txt]of[["capLiveRead",tx(ra)],["capFullRead",tx(rb)]]){const el=$(id);if(el&&el.textContent!==txt)el.textContent=txt;}
 }
 function init(){
   buildPalette();
