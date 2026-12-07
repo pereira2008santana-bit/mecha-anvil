@@ -22,7 +22,7 @@
    - Este bloco carrega primeiro de propósito: se uma versão mais nova foi baixada e guardada
      neste navegador, ela roda (dentro de um iframe) no lugar desta.
    ============================================================================ */
-const APP_VERSION="1.2.0";
+const APP_VERSION="1.2.1";
 try{document.title="Mecha Anvil v"+APP_VERSION;}catch(e){}
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
@@ -631,7 +631,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--pape
         <span><kbd>Ctrl+C / V</kbd></span><span>copiar / colar</span>
         <span><kbd>Ctrl+Y</kbd></span><span>refazer</span>
         <span><kbd>Esc</kbd></span><span>cancelar fio / posição</span>
-        <span><kbd>Scroll</kbd></span><span>zoom · arraste o fundo para mover</span>
+        <span><kbd>Toque</kbd></span><span>1 dedo move · 2 dedos zoom · toque longo move componente</span>
       </div>
       <p class="fine">motor: análise nodal modificada (MNA) + Newton–Raphson · Euler implícito p/ capacitores</p>
     </div>
@@ -703,7 +703,7 @@ function distSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay;const L=dx*dx+dy*dy;
 const ex=v=>Math.exp(clamp(v,-80,40));
 
 const WIRECOLORS=["#FF5C5C","#FFB020","#3DDC97","#33E0FF","#7C6CFF","#FF5CA8","#E9EEF6","#5C7089","#9FB6CC"];
-const VT=0.02585, RS_SRC=0.1, ILIM=3, CC_G=1e-6, CAP_GDC=1e-9, BJT_IS=2e-14, BJT_BR=4; // CC: fonte Norton com resistência paralela de 1 MΩ; capacitor em DC: fuga de 1 GΩ.
+const VT=0.02585, RS_SRC=0.1, ILIM=3, CC_G=1e-6, BJT_IS=2e-14, BJT_BR=4; // CC: fonte Norton com resistência paralela de 1 MΩ.
 const LEDCOLORS={
   red:   {name:"vermelho",hex:"#FF3B30",vf:1.8},
   orange:{name:"laranja", hex:"#FF9500",vf:2.0},
@@ -1294,8 +1294,8 @@ function stampAll(dt,V,G,b,n,transient=true){
     }
     else if(c.type==="capacitor"){
       // Transiente: Euler implícito i=C·(v-v_anterior)/dt.
-      // Análise estática: capacitor aberto aproximado por fuga de 1 GΩ.
-      const g=c.burned?1e-9:(transient?c.params.c/dt:CAP_GDC);
+      // Análise estática: capacitor idealmente aberto (sem corrente em regime DC).
+      const g=c.burned?1e-9:(transient?c.params.c/dt:0);
       const a=nd[0],k=nd[1];
       addG(a,a,g);addG(k,k,g);addG(a,k,-g);addG(k,a,-g);
       if(!c.burned){addB(a,g*c._v);addB(k,-g*c._v);}
@@ -2207,7 +2207,83 @@ function repairComp(c){
   buildProps();
 }
 
+/* Gestos de toque: um dedo move a bancada; dois dedos aplicam zoom; toque longo move itens. */
+const touchPts=new Map();
+let lastTouchAt=0;
+let touchMode=null,touchStart=null,touchTimer=null,touchLong=false,touchPinch=null,touchMoved=false;
+function touchWorld(pt){const r=cv.getBoundingClientRect();return screenToWorld(pt.x-r.left,pt.y-r.top);}
+function touchHit(pt){const r=cv.getBoundingClientRect();return pick(...(()=>{const q=screenToWorld(pt.x-r.left,pt.y-r.top);return[q.x,q.y]})());}
+function cancelTouchTimer(){if(touchTimer){clearTimeout(touchTimer);touchTimer=null;}}
+function touchBeginLongPress(){
+  cancelTouchTimer();
+  touchTimer=setTimeout(()=>{
+    if(touchPts.size!==1||!touchStart||touchMoved)return;
+    const h=touchStart.hit;
+    if(h&&h.kind==="comp"){
+      touchLong=true;touchMode="move";dragState.comp=h.c;
+      const w=touchWorld(touchStart);dragState.offX=w.x-h.c.x;dragState.offY=w.y-h.c.y;
+      setSel({kind:"comp",id:h.c.id});
+    }else if(h&&h.kind==="wire"&&S.sel&&S.sel.kind==="wire"){
+      const w=touchWorld(touchStart),sw=h.w;
+      if(sw.pts)for(let i=0;i<sw.pts.length;i++)if(Math.hypot(w.x-sw.pts[i].x,w.y-sw.pts[i].y)<12/S.view.k){touchLong=true;touchMode="wirepoint";dragState.wp={w:sw,i};break;}
+    }
+  },420);
+}
+function touchTap(pt){
+  if(S.placing){const w=touchWorld(pt);pushUndo();const c=placeComp(S.placing.type,snap(w.x),snap(w.y),S.placing.rot);AudioEngine.place();S.placing=null;updatePlaceHint();markPaletteArmed();setSel({kind:"comp",id:c.id});return;}
+  const h=touchHit(pt);
+  if(S.wiring){if(h&&h.kind==="pin")completeWiring(h.c,h.p);else{const w=touchWorld(pt),q={x:snap(w.x),y:snap(w.y)};S.wiring.pts.push(q);}return;}
+  if(h&&h.kind==="pin"){startWiring(h.c,h.p,false);return;}
+  if(h&&h.kind==="comp"){setSel({kind:"comp",id:h.c.id});if(h.c.type==="switch")setSwitch(h.c,!h.c.params.closed);return;}
+  if(h&&h.kind==="wire"){setSel({kind:"wire",id:h.w.id});return;}
+  setSel(null);
+}
+function touchPointerDown(e){
+  if(e.pointerType!=="touch")return false;
+  e.preventDefault();cv.setPointerCapture(e.pointerId);
+  lastTouchAt=Date.now();
+  const pt={x:e.clientX,y:e.clientY};touchPts.set(e.pointerId,pt);
+  if(touchPts.size===1){
+    touchStart={...pt,hit:touchHit(pt),viewX:S.view.x,viewY:S.view.y};
+    touchMode="pending";touchMoved=false;touchLong=false;touchBeginLongPress();
+  }else if(touchPts.size===2){
+    cancelTouchTimer();touchMode="pinch";dragState.comp=null;dragState.wp=null;dragState.pan=null;
+    const a=[...touchPts.values()];const dx=a[1].x-a[0].x,dy=a[1].y-a[0].y;
+    touchPinch={dist:Math.max(1,Math.hypot(dx,dy)),midX:(a[0].x+a[1].x)/2,midY:(a[0].y+a[1].y)/2};
+  }
+  return true;
+}
+function touchPointerMove(e){
+  if(e.pointerType!=="touch"||!touchPts.has(e.pointerId))return false;
+  e.preventDefault();const prev=touchPts.get(e.pointerId),pt={x:e.clientX,y:e.clientY};touchPts.set(e.pointerId,pt);
+  if(touchMode==="pinch"&&touchPts.size>=2){
+    const a=[...touchPts.values()],dx=a[1].x-a[0].x,dy=a[1].y-a[0].y;
+    const dist=Math.max(1,Math.hypot(dx,dy)),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;
+    const rect=cv.getBoundingClientRect();
+    if(touchPinch){zoomAt(mx-rect.left,my-rect.top,dist/touchPinch.dist);S.view.x+=mx-touchPinch.midX;S.view.y+=my-touchPinch.midY;}
+    touchPinch={dist,midX:mx,midY:my};touchMoved=true;return true;
+  }
+  if(touchPts.size!==1||!touchStart)return true;
+  const dx=pt.x-touchStart.x,dy=pt.y-touchStart.y;
+  if(Math.hypot(dx,dy)>8){touchMoved=true;cancelTouchTimer();}
+  if(touchMode==="move"&&dragState.comp){const w=touchWorld(pt),nx=snap(w.x-dragState.offX),ny=snap(w.y-dragState.offY);if(nx!==dragState.comp.x||ny!==dragState.comp.y){if(!dragState.moved)pushUndo();dragState.moved=true;dragState.comp.x=nx;dragState.comp.y=ny;}}
+  else if(touchMode==="wirepoint"&&dragState.wp){const w=touchWorld(pt),nx=snap(w.x),ny=snap(w.y),q=dragState.wp.w.pts[dragState.wp.i];if(q&&(nx!==q.x||ny!==q.y)){if(!dragState.moved)pushUndo();dragState.moved=true;q.x=nx;q.y=ny;}}
+  else if(touchMode==="pending"&&touchMoved){touchMode="pan";S.view.x=touchStart.viewX+dx;S.view.y=touchStart.viewY+dy;}
+  else if(touchMode==="pan"){S.view.x=touchStart.viewX+dx;S.view.y=touchStart.viewY+dy;}
+  return true;
+}
+function touchPointerUp(e){
+  if(e.pointerType!=="touch"||!touchPts.has(e.pointerId))return false;
+  e.preventDefault();cancelTouchTimer();const pt=touchPts.get(e.pointerId);touchPts.delete(e.pointerId);
+  if(touchPts.size===1){const remain=[...touchPts.entries()][0];touchMode="pan";touchStart={...remain[1],viewX:S.view.x,viewY:S.view.y};touchPinch=null;return true;}
+  if(touchPts.size===0){
+    if(touchMode==="pending"&&!touchMoved&&!touchLong)touchTap(pt);
+    dragState.comp=null;dragState.wp=null;dragState.moved=false;touchMode=null;touchStart=null;touchPinch=null;touchLong=false;touchMoved=false;
+  }
+  return true;
+}
 cv.addEventListener("pointerdown",e=>{
+  if(touchPointerDown(e))return;
   AudioEngine.ensure();
   if(e.button===2)return;
   cv.setPointerCapture(e.pointerId);
@@ -2252,6 +2328,7 @@ cv.addEventListener("pointerdown",e=>{
   cv.style.cursor="grabbing";
 });
 cv.addEventListener("pointermove",e=>{
+  if(touchPointerMove(e))return;
   const rect=cv.getBoundingClientRect();
   S.pointer.sx=e.clientX-rect.left;S.pointer.sy=e.clientY-rect.top;S.pointer.inside=true;
   const w=screenToWorld(S.pointer.sx,S.pointer.sy);
@@ -2273,6 +2350,7 @@ cv.addEventListener("pointermove",e=>{
   updateHover();
 });
 cv.addEventListener("pointerup",e=>{
+  if(touchPointerUp(e))return;
   if(dragState.wireDrag){
     dragState.wireDrag=false;
     if(S.wiring){
@@ -2287,9 +2365,12 @@ cv.addEventListener("pointerup",e=>{
   dragState.comp=null;dragState.pan=null;dragState.tgl=null;dragState.wp=null;
   updateHover();
 });
-cv.addEventListener("pointerleave",()=>{S.pointer.inside=false;S.hover=null;});
+cv.addEventListener("pointercancel",e=>{if(e.pointerType==="touch"){cancelTouchTimer();touchPts.delete(e.pointerId);touchMode=null;touchStart=null;touchPinch=null;dragState.comp=null;dragState.wp=null;}});
+cv.addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return;S.pointer.inside=false;S.hover=null;});
 cv.addEventListener("contextmenu",e=>{
   e.preventDefault();
+  // Toque longo no celular deve mover o componente, nunca acionar a rotação do menu de contexto.
+  if(Date.now()-lastTouchAt<2500)return;
   if(S.placing){S.placing=null;updatePlaceHint();markPaletteArmed();return;}
   if(S.wiring){S.wiring=null;return;}
   const rect=cv.getBoundingClientRect();
@@ -2611,7 +2692,7 @@ function buildProps(){
       <div class="pp-read"><span>Energia ½CV²</span><b id="rv2">—</b></div>
       <div class="pp-read"><span>τ = R·C (estimado)</span><b id="rv3">—</b></div>`;
     extra=`<div class="bar cy"><i id="chargeBar"></i></div><div class="bar-label"><span>carga</span><span id="chargePct">0%</span></div>
-      <div class="pp-note">No transitório é usado Euler implícito. Em análise estática o capacitor é aproximado por fuga de 1 GΩ. A tensão nominal e o modelo térmico/ESR não estão parametrizados; a proteção de polaridade é didática.</div>`;
+      <div class="pp-note">No transitório é usado Euler implícito. Em análise estática o capacitor é circuito aberto ideal. A matriz mantém uma condutância numérica mínima para estabilidade. A tensão nominal e o modelo térmico/ESR não estão parametrizados; a proteção de polaridade é didática.</div>`;
     propFields=[["rv0",r=>fmtV(r.v)],["rv1",r=>fmtI(r.i)],["rv2",r=>sig((r.energy||0)*1e6)+" µJ"],
       ["rv3",()=>{const tau=estimateTau(c);return tau!=null?fmtTime(tau):"—";}]];
   }
