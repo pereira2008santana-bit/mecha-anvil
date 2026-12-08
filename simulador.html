@@ -22,7 +22,7 @@
    - Este bloco carrega primeiro de propósito: se uma versão mais nova foi baixada e guardada
      neste navegador, ela roda (dentro de um iframe) no lugar desta.
    ============================================================================ */
-const APP_VERSION="1.2.2";
+const APP_VERSION="1.2.3";
 try{document.title="Mecha Anvil v"+APP_VERSION;}catch(e){}
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
@@ -137,8 +137,60 @@ aside{background:linear-gradient(180deg,var(--surface),#0D1626);min-height:0;dis
 .panel-head p{color:var(--faint);font-size:11px;margin-top:3px}
 .panel-scroll{overflow-y:auto;flex:1;min-height:0;padding:0 10px 14px}
 
-.pal-group{margin-top:8px}
-.pal-group h3{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:6px 6px 5px;font-weight:600}
+
+/* Palette search + collapsible groups */
+.pal-search{padding:0 6px 8px}
+.pal-search input{
+  width:100%;height:32px;padding:0 10px 0 32px;border-radius:9px;
+  border:1px solid var(--line2);background:var(--surface2);color:var(--ink);
+  font-size:12.5px;
+}
+.pal-search{position:relative}
+.pal-search svg.ic{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;color:var(--faint);pointer-events:none;
+}
+.pal-search input::placeholder{color:var(--faint)}
+.pal-search input:focus{border-color:var(--cyan);outline:none}
+
+.pal-group{margin-top:4px;border:1px solid transparent;border-radius:10px}
+.pal-group-hd{
+  width:100%;display:flex;align-items:center;gap:6px;
+  padding:7px 8px;border-radius:8px;cursor:pointer;
+  color:var(--faint);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+  transition:background .15s,color .15s;
+}
+.pal-group-hd:hover{background:var(--surface2);color:var(--muted)}
+.pal-group-hd .chev{
+  width:14px;height:14px;flex:none;transition:transform .18s ease;color:var(--faint);
+}
+.pal-group.open .pal-group-hd .chev{transform:rotate(90deg)}
+.pal-group-hd .cnt{
+  margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint);
+  letter-spacing:0;text-transform:none;font-weight:500;
+}
+.pal-group-body{display:none;padding:0 2px 4px}
+.pal-group.open .pal-group-body{display:block}
+.pal-group.pal-empty{display:none}
+.pal-group h3{display:none}
+
+/* Side panel collapse */
+main.no-pal{grid-template-columns:0 1fr var(--props-w)}
+main.no-pal #palette{overflow:hidden;border:none}
+#panelToggles{
+  position:absolute;top:12px;left:12px;right:auto;z-index:22;display:flex;gap:4px;
+  background:rgba(13,22,38,.9);backdrop-filter:blur(8px);
+  border:1px solid var(--line2);border-radius:11px;padding:4px;
+}
+#panelToggles .btn{height:28px;width:28px;border-radius:8px;border-color:transparent;background:transparent}
+#panelToggles .btn:hover{border-color:var(--line3);box-shadow:none;background:var(--surface3)}
+#panelToggles .btn.on{color:var(--cyan);background:rgba(51,224,255,.1)}
+#zoomCluster{right:12px}
+#panelToggles{left:12px;right:auto}
+
+/* Digital gate accent on cards */
+.card[data-domain="digital"]{border-left:2px solid var(--violet)}
+
 .card{
   width:100%;display:flex;align-items:center;gap:9px;padding:6px 8px;margin-bottom:5px;
   border-radius:10px;border:1px solid transparent;background:rgba(21,34,56,.55);
@@ -156,7 +208,7 @@ aside{background:linear-gradient(180deg,var(--surface),#0D1626);min-height:0;dis
 #stage{position:relative;overflow:hidden;background:var(--bg2);min-width:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #demoChip{
-  position:absolute;top:12px;left:12px;z-index:20;max-width:340px;
+  position:absolute;top:12px;right:12px;left:auto;z-index:20;max-width:min(330px,calc(100% - 24px));
   background:rgba(13,22,38,.88);backdrop-filter:blur(8px);border:1px solid var(--line2);
   border-left:3px solid var(--copper);border-radius:11px;padding:9px 30px 9px 12px;
   box-shadow:0 8px 28px rgba(0,0,0,.4);animation:chipIn .35s cubic-bezier(.2,.9,.3,1.2);
@@ -181,26 +233,6 @@ kbd{font-family:var(--mono);font-size:10.5px;background:#1B2C47;border:1px solid
 #zoomCluster .btn{height:28px;width:28px;border-radius:8px;border-color:transparent;background:transparent}
 #zoomCluster .btn:hover{border-color:var(--line3);box-shadow:none;background:var(--surface3)}
 #zoomPct{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:44px;text-align:center}
-#helpCard{
-  position:absolute;bottom:12px;left:12px;z-index:25;width:302px;display:none;
-  max-height:calc(100% - 24px);overflow-y:auto;
-  background:rgba(13,22,38,.94);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:14px;
-  padding:14px 16px;box-shadow:0 14px 44px rgba(0,0,0,.5);animation:chipIn .3s ease;
-}
-#helpCard.open{display:block}
-#helpCard h3{font-family:var(--disp);font-size:13.5px;color:#BFE9F7;margin-bottom:8px;display:flex;align-items:center;gap:7px}
-#helpCard h3 svg.ic{width:15px;height:15px;color:var(--cyan)}
-#helpCard ul{list-style:none;margin-bottom:10px}
-#helpCard li{color:var(--muted);font-size:11.8px;line-height:1.5;padding:3px 0 3px 18px;position:relative}
-#helpCard li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:2px;background:linear-gradient(135deg,var(--cyan),var(--blue))}
-#helpCard li:nth-child(2)::before{background:linear-gradient(135deg,var(--copper),var(--hot))}
-#helpCard li:nth-child(3)::before{background:linear-gradient(135deg,var(--ok),#19b57c)}
-#helpCard li:nth-child(4)::before{background:linear-gradient(135deg,var(--magenta),var(--violet))}
-#helpCard .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px}
-#helpCard .fine{margin-top:9px;font-size:10px;color:var(--faint);font-family:var(--mono)}
-#helpCard .x{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:7px;color:var(--faint);display:flex;align-items:center;justify-content:center}
-#helpCard .x:hover{color:var(--ink);background:var(--surface3)}
-#helpCard .x svg.ic{width:13px;height:13px}
 
 #tooltip{
   position:absolute;z-index:30;pointer-events:none;min-width:178px;max-width:260px;
@@ -432,7 +464,7 @@ aside{background:var(--steel-1)}
 .card small{display:none}
 /* área de trabalho */
 #stage{background:#9DAAB7}
-#demoChip{background:rgba(29,34,40,.96);border:1px solid var(--rule-2);border-left-width:1px;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:330px;backdrop-filter:none;padding:10px 32px 10px 12px;animation:none}
+#demoChip{background:rgba(29,34,40,.96);border:1px solid var(--rule-2);border-left-width:1px;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:min(330px,calc(100% - 68px));backdrop-filter:none;padding:10px 32px 10px 12px;animation:none}
 #demoChip b{font-family:var(--disp);font-size:14px;font-weight:600;color:var(--paper)}
 #demoChip b svg.ic{color:var(--brass)}
 #demoChip p{color:var(--mist);font-size:12.5px;line-height:1.5}
@@ -442,14 +474,6 @@ kbd{font-family:var(--body);font-weight:600;background:var(--steel-3);border:1px
 #zoomCluster .btn{border-radius:0;height:30px;width:30px;border-right:1px solid var(--rule)}
 #zoomCluster .btn:last-child{border-right:0}
 #zoomPct{color:var(--paper);font-size:12.5px;font-weight:500;min-width:54px;border-right:1px solid var(--rule);line-height:30px}
-#helpCard{background:rgba(29,34,40,.98);border:1px solid var(--rule-2);border-radius:8px;box-shadow:0 14px 36px rgba(0,0,0,.5);backdrop-filter:none;animation:none}
-#helpCard h3{font-family:var(--disp);font-size:15px;font-weight:600;color:var(--paper)}
-#helpCard h3 svg.ic{color:var(--brass)}
-#helpCard li{color:var(--mist);font-size:12.8px}
-#helpCard li b{color:var(--paper);font-weight:600}
-#helpCard li::before,#helpCard li:nth-child(n)::before{background:var(--brass);width:4px;height:4px;border-radius:50%;top:11px;left:5px}
-#helpCard .keys{border-top:1px solid var(--rule);font-size:12.5px}
-#helpCard .fine{color:var(--dim);font-family:var(--body)}
 #tooltip{background:rgba(22,26,31,.97);border:1px solid var(--rule-2);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:none;padding:10px 12px}
 #tooltip .tt-title{font-family:var(--disp);font-size:14px;font-weight:600;color:var(--paper)}
 #tooltip .tt-row{font-size:12.5px;color:var(--mist)}
@@ -559,6 +583,9 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--pape
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20.5h19L12 3.5z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+<symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h12M16 8a2 2 0 1 0 0-.01M4 16h8M12 16a2 2 0 1 0 0-.01"/></symbol>
 </defs></svg>
 
 <header id="topbar">
@@ -577,6 +604,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--pape
         <option value="npn">Chave com transistor</option>
         <option value="sw">Interruptor + LED</option>
         <option value="relay">Relé SPDT + LED</option>
+        <option value="and">Porta AND + LED</option>
       </select>
       <svg class="ic"><use href="#i-chev"/></svg>
     </label>
@@ -587,7 +615,6 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--pape
   </div>
   <div class="top-right">
     <button class="btn icon" id="soundBtn" title="Som ligado / desligado"><svg class="ic"><use id="soundUse" href="#i-vol"/></svg></button>
-    <button class="btn icon" id="helpBtn" title="Ajuda e atalhos"><svg class="ic"><use href="#i-help"/></svg></button>
     <div class="vsep"></div>
     <button class="btn icon" id="resetSimBtn" title="Reiniciar simulação (zera tempo e cargas)"><svg class="ic"><use href="#i-reset"/></svg></button>
     <button class="btn primary running" id="playBtn"><svg class="ic"><use id="playUse" href="#i-pause"/></svg><span class="btn-txt" id="playLabel">Pausar</span></button>
@@ -597,45 +624,31 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--pape
 <main>
   <aside id="palette">
     <div class="panel-head"><h2>Componentes</h2><p>arraste para a bancada</p></div>
+    <div class="pal-search">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input type="search" id="palSearch" placeholder="Pesquisar componente…" autocomplete="off">
+    </div>
     <div class="panel-scroll scroll" id="paletteList"></div>
   </aside>
 
   <section id="stage">
     <canvas id="cv"></canvas>
     <div id="demoChip" style="display:none">
-      <b><svg class="ic"><use href="#i-zap"/></svg><span id="demoTitle"></span></b>
+      <b><span id="demoTitle"></span></b>
       <p id="demoDesc"></p>
       <button class="x" id="demoClose"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div id="placeHint"></div>
+    <div id="panelToggles">
+      <button class="btn on" id="togPal" title="Mostrar/ocultar componentes"><svg class="ic"><use href="#i-sidebar"/></svg></button>
+    </div>
     <div id="zoomCluster">
       <button class="btn" id="zoomOut" title="Reduzir zoom"><svg class="ic"><use href="#i-minus"/></svg></button>
       <span id="zoomPct">100%</span>
       <button class="btn" id="zoomIn" title="Aumentar zoom"><svg class="ic"><use href="#i-plus"/></svg></button>
       <button class="btn" id="zoomFit" title="Ajustar circuito à tela"><svg class="ic"><use href="#i-fit"/></svg></button>
     </div>
-    <div id="helpCard">
-      <button class="x" id="helpClose"><svg class="ic"><use href="#i-x"/></svg></button>
-      <h3><svg class="ic"><use href="#i-zap"/></svg>Como usar a bancada</h3>
-      <ul>
-        <li><b>Arraste</b> componentes da paleta para a bancada (ou clique no card e depois na bancada).</li>
-        <li><b>Clique nos terminais</b> (bolinhas) para ligar fios — clique-clique ou arraste. Vários fios no mesmo terminal criam um nó. Com o fio em andamento, clique no espaço vazio para <b>fixar um ponto</b> de dobra.</li>
-        <li><b>Passe o mouse</b> sobre pinos, fios e componentes para medir tensão e corrente em tempo real.</li>
-        <li><b>Cuidado:</b> LED sem resistor queima! Fonte em curto entra em limite de corrente (CC).</li>
-      </ul>
-      <div class="keys">
-        <span><kbd>R</kbd></span><span>girar (ou botão direito)</span>
-        <span><kbd>Del</kbd></span><span>apagar seleção</span>
-        <span><kbd>Espaço</kbd></span><span>play / pause</span>
-        <span><kbd>Ctrl+Z</kbd></span><span>desfazer</span>
-        <span><kbd>Ctrl+D</kbd></span><span>duplicar</span>
-        <span><kbd>Ctrl+C / V</kbd></span><span>copiar / colar</span>
-        <span><kbd>Ctrl+Y</kbd></span><span>refazer</span>
-        <span><kbd>Esc</kbd></span><span>cancelar fio / posição</span>
-        <span><kbd>Toque</kbd></span><span>1 dedo move · 2 dedos zoom · toque longo move componente</span>
-      </div>
-      <p class="fine">motor: análise nodal modificada (MNA) + Newton–Raphson · Euler implícito p/ capacitores</p>
-    </div>
+
     <div id="tooltip"></div>
   </section>
 
@@ -657,7 +670,6 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--pape
   <label class="switch"><input type="checkbox" id="tglI"><span class="pill"></span><span class="lbl">Correntes</span></label>
   <div class="sim-status">
     <span class="schip" id="nodesChip"><span class="dot"></span><span>0 nós</span></span>
-    <button class="schip" id="gndChip"><span class="dot"></span><span>GND</span></button>
     <span class="schip ok" id="solveChip"><span class="dot"></span><span>estável</span></span>
   </div>
 </footer>
@@ -799,7 +811,7 @@ const S={
   shake:0,
 };
 const SIM={pinNode:new Map(),nodePins:[],n:0,hasGnd:false,x:new Float64Array(0),
-  warm:new Float64Array(0),lastPinV:new Map(),converged:true,gndI:0,pinV:new Map()};
+  warm:new Float64Array(0),lastPinV:new Map(),converged:true,pinV:new Map()};
 const EFFECTS=[];
 
 function nextLabel(prefix){counters[prefix]=(counters[prefix]||0)+1;return prefix+counters[prefix];}
@@ -1054,22 +1066,6 @@ const DRAW={
       ctx.strokeStyle="#20262E";ctx.lineWidth=1;ctx.stroke();
     }
   },
-  gnd(ctx,c){
-    metal(ctx,0,-20,0,-1);
-    ctx.strokeStyle="#4A5F7A";ctx.lineWidth=2.6;ctx.lineCap="round";
-    const ws=[14,9,4];
-    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-ws[i],i*6);ctx.lineTo(ws[i],i*6);ctx.stroke();}
-  },
-  junction(ctx,c){
-    const act=c.res&&c.res.act||0;
-    for(const[dx,dy]of[[0,-1],[0,1],[1,0],[-1,0]])metal(ctx,dx*4,dy*4,dx*16,dy*16);
-    if(act>.03){ctx.save();ctx.globalCompositeOperation="source-over";ctx.globalAlpha=.5*act*S.glow;
-      ctx.drawImage(glowSprite("#F5A524"),-16,-16,32,32);ctx.restore();}
-    const g=ctx.createRadialGradient(-1.5,-1.5,.5,0,0,6);
-    g.addColorStop(0,"#FFD08A");g.addColorStop(1,"#C77E1F");
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,5.2,0,TAU);ctx.fill();
-    ctx.strokeStyle="#8A5410";ctx.lineWidth=1;ctx.stroke();
-  },
   button(ctx,c){
     const mode=c.params.mode||"NA";
     const pressed=!!c.params.pressed;
@@ -1195,6 +1191,110 @@ const DRAW={
     ctx.fillStyle="#8CA0B8";ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText("BZ",0,0);
   },
+  // ── Digital logic gates (IEEE-ish shapes) ──
+  _gateBody(ctx,w,h){
+    bodyShadow(ctx,true);
+    const g=ctx.createLinearGradient(0,-h/2,0,h/2);
+    g.addColorStop(0,"#2A3550");g.addColorStop(1,"#151E30");
+    ctx.fillStyle=g;rr(ctx,-w/2,-h/2,w,h,6);ctx.fill();bodyShadow(ctx,false);
+    ctx.strokeStyle="#3A4A68";ctx.lineWidth=1;ctx.stroke();
+  },
+  not(ctx,c){
+    const on=!!c._logicOut;
+    metal(ctx,-36,0,-18,0);metal(ctx,22,0,40,0);
+    DRAW._gateBody(ctx,36,28);
+    // triangle
+    ctx.fillStyle="#1A2438";
+    ctx.beginPath();ctx.moveTo(-12,-10);ctx.lineTo(10,0);ctx.lineTo(-12,10);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.lineWidth=1.4;ctx.stroke();
+    // bubble
+    ctx.beginPath();ctx.arc(14,0,3.5,0,TAU);
+    ctx.fillStyle=on?"#3DDC97":"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.stroke();
+    ctx.font="700 8px IBM Plex Mono,monospace";ctx.fillStyle="#8CA0B8";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("1",-4,0);
+  },
+  and(ctx,c){
+    const on=!!c._logicOut;
+    metal(ctx,-40,-8,-20,-8);metal(ctx,-40,8,-20,8);metal(ctx,24,0,42,0);
+    DRAW._gateBody(ctx,44,32);
+    ctx.beginPath();
+    ctx.moveTo(-14,-11);ctx.lineTo(0,-11);
+    ctx.arc(0,0,11,-Math.PI/2,Math.PI/2,false);
+    ctx.lineTo(-14,11);ctx.closePath();
+    ctx.fillStyle=on?hexA("#7C6CFF",.25):"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.font="700 8px IBM Plex Mono,monospace";ctx.fillStyle="#8CA0B8";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("&",-4,0);
+  },
+  or(ctx,c){
+    const on=!!c._logicOut;
+    metal(ctx,-40,-8,-18,-8);metal(ctx,-40,8,-18,8);metal(ctx,24,0,42,0);
+    DRAW._gateBody(ctx,44,32);
+    ctx.beginPath();
+    ctx.moveTo(-14,-11);
+    ctx.quadraticCurveTo(2,-11,12,0);
+    ctx.quadraticCurveTo(2,11,-14,11);
+    ctx.quadraticCurveTo(-6,0,-14,-11);
+    ctx.closePath();
+    ctx.fillStyle=on?hexA("#7C6CFF",.25):"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.font="700 8px IBM Plex Mono,monospace";ctx.fillStyle="#8CA0B8";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("≥1",-2,0);
+  },
+  nand(ctx,c){
+    const on=!!c._logicOut;
+    metal(ctx,-40,-8,-20,-8);metal(ctx,-40,8,-20,8);metal(ctx,28,0,44,0);
+    DRAW._gateBody(ctx,48,32);
+    ctx.beginPath();
+    ctx.moveTo(-14,-11);ctx.lineTo(-2,-11);
+    ctx.arc(-2,0,11,-Math.PI/2,Math.PI/2,false);
+    ctx.lineTo(-14,11);ctx.closePath();
+    ctx.fillStyle=on?hexA("#7C6CFF",.25):"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.beginPath();ctx.arc(14,0,3.5,0,TAU);
+    ctx.fillStyle=on?"#3DDC97":"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.stroke();
+    ctx.font="700 8px IBM Plex Mono,monospace";ctx.fillStyle="#8CA0B8";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("&",-6,0);
+  },
+  nor(ctx,c){
+    const on=!!c._logicOut;
+    metal(ctx,-40,-8,-18,-8);metal(ctx,-40,8,-18,8);metal(ctx,28,0,44,0);
+    DRAW._gateBody(ctx,48,32);
+    ctx.beginPath();
+    ctx.moveTo(-14,-11);
+    ctx.quadraticCurveTo(0,-11,10,0);
+    ctx.quadraticCurveTo(0,11,-14,11);
+    ctx.quadraticCurveTo(-6,0,-14,-11);
+    ctx.closePath();
+    ctx.fillStyle=on?hexA("#7C6CFF",.25):"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.beginPath();ctx.arc(14,0,3.5,0,TAU);
+    ctx.fillStyle=on?"#3DDC97":"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.stroke();
+    ctx.font="700 8px IBM Plex Mono,monospace";ctx.fillStyle="#8CA0B8";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("≥1",-4,0);
+  },
+  xor(ctx,c){
+    const on=!!c._logicOut;
+    metal(ctx,-42,-8,-20,-8);metal(ctx,-42,8,-20,8);metal(ctx,24,0,42,0);
+    DRAW._gateBody(ctx,48,32);
+    // extra curve behind
+    ctx.beginPath();
+    ctx.moveTo(-16,-11);ctx.quadraticCurveTo(-8,0,-16,11);
+    ctx.strokeStyle="#7C6CFF";ctx.lineWidth=1.3;ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-12,-11);
+    ctx.quadraticCurveTo(2,-11,12,0);
+    ctx.quadraticCurveTo(2,11,-12,11);
+    ctx.quadraticCurveTo(-4,0,-12,-11);
+    ctx.closePath();
+    ctx.fillStyle=on?hexA("#7C6CFF",.25):"#1A2438";ctx.fill();
+    ctx.strokeStyle="#7C6CFF";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.font="700 8px IBM Plex Mono,monospace";ctx.fillStyle="#8CA0B8";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("=1",-1,0);
+  },
 
 };
 
@@ -1223,15 +1323,9 @@ const TYPES={
   source:{name:"Fonte DC",prefix:"V",cat:"Fonte & terra",sub:"0–30 V · CV/CC",
     pins:[{x:56,y:-16,dx:1,dy:0,n:"+"},{x:56,y:16,dx:1,dy:0,n:"−"}],
     box:{x0:-52,y0:-32,x1:63,y1:32},def:()=>({v:5}),draw:DRAW.source,accent:"#FF5C5C"},
-  gnd:{name:"GND (terra)",prefix:"GND",cat:"Fonte & terra",sub:"referência 0 V",
-    pins:[{x:0,y:-20,dx:0,dy:-1,n:"⏚"}],
-    box:{x0:-16,y0:-22,x1:16,y1:14},def:()=>({}),draw:DRAW.gnd,accent:"#3DDC97"},
   switch:{name:"Interruptor",prefix:"SW",cat:"Controle",sub:"clique p/ alternar",
     pins:[{x:-40,y:0,dx:-1,dy:0,n:"1"},{x:40,y:0,dx:1,dy:0,n:"2"}],
     box:{x0:-40,y0:-22,x1:40,y1:12},def:()=>({closed:false}),draw:DRAW.sw,accent:"#3DDC97"},
-  junction:{name:"Junção",prefix:"J",cat:"Fonte & terra",sub:"nó de 4 vias",
-    pins:[{x:0,y:-16,dx:0,dy:-1,n:"N"},{x:0,y:16,dx:0,dy:1,n:"S"},{x:16,y:0,dx:1,dy:0,n:"E"},{x:-16,y:0,dx:-1,dy:0,n:"W"}],
-    box:{x0:-16,y0:-16,x1:16,y1:16},def:()=>({}),draw:DRAW.junction,accent:"#F5A524"},
   button:{name:"Botão",prefix:"BTN",cat:"Controle",sub:"NA / NF · momentâneo",
     pins:[{x:-40,y:0,dx:-1,dy:0,n:"1"},{x:40,y:0,dx:1,dy:0,n:"2"}],
     box:{x0:-40,y0:-16,x1:40,y1:16},def:()=>({mode:"NA",pressed:false}),draw:DRAW.button,accent:"#3DDC97"},
@@ -1245,10 +1339,36 @@ const TYPES={
   buzzer:{name:"Buzzer",prefix:"BZ",cat:"Controle",sub:"piezo · som",
     pins:[{x:-36,y:0,dx:-1,dy:0,n:"+"},{x:36,y:0,dx:1,dy:0,n:"−"}],
     box:{x0:-36,y0:-16,x1:36,y1:16},def:()=>({freq:2000}),draw:DRAW.buzzer,accent:"#F5A524"},
+  not:{name:"NÃO (NOT)",prefix:"U",cat:"Digital",sub:"inversor · 1 entrada",
+    pins:[{x:-36,y:0,dx:-1,dy:0,n:"A"},{x:40,y:0,dx:1,dy:0,n:"Y"}],
+    box:{x0:-36,y0:-16,x1:40,y1:16},def:()=>({vth:2.5,voh:5}),draw:DRAW.not,accent:"#7C6CFF",domain:"digital"},
+  and:{name:"E (AND)",prefix:"U",cat:"Digital",sub:"2 entradas",
+    pins:[{x:-40,y:-8,dx:-1,dy:0,n:"A"},{x:-40,y:8,dx:-1,dy:0,n:"B"},{x:42,y:0,dx:1,dy:0,n:"Y"}],
+    box:{x0:-40,y0:-18,x1:42,y1:18},def:()=>({vth:2.5,voh:5}),draw:DRAW.and,accent:"#7C6CFF",domain:"digital"},
+  or:{name:"OU (OR)",prefix:"U",cat:"Digital",sub:"2 entradas",
+    pins:[{x:-40,y:-8,dx:-1,dy:0,n:"A"},{x:-40,y:8,dx:-1,dy:0,n:"B"},{x:42,y:0,dx:1,dy:0,n:"Y"}],
+    box:{x0:-40,y0:-18,x1:42,y1:18},def:()=>({vth:2.5,voh:5}),draw:DRAW.or,accent:"#7C6CFF",domain:"digital"},
+  nand:{name:"NAND",prefix:"U",cat:"Digital",sub:"E + NÃO",
+    pins:[{x:-40,y:-8,dx:-1,dy:0,n:"A"},{x:-40,y:8,dx:-1,dy:0,n:"B"},{x:44,y:0,dx:1,dy:0,n:"Y"}],
+    box:{x0:-40,y0:-18,x1:44,y1:18},def:()=>({vth:2.5,voh:5}),draw:DRAW.nand,accent:"#7C6CFF",domain:"digital"},
+  nor:{name:"NOR",prefix:"U",cat:"Digital",sub:"OU + NÃO",
+    pins:[{x:-40,y:-8,dx:-1,dy:0,n:"A"},{x:-40,y:8,dx:-1,dy:0,n:"B"},{x:44,y:0,dx:1,dy:0,n:"Y"}],
+    box:{x0:-40,y0:-18,x1:44,y1:18},def:()=>({vth:2.5,voh:5}),draw:DRAW.nor,accent:"#7C6CFF",domain:"digital"},
+  xor:{name:"XOR",prefix:"U",cat:"Digital",sub:"ou exclusivo",
+    pins:[{x:-42,y:-8,dx:-1,dy:0,n:"A"},{x:-42,y:8,dx:-1,dy:0,n:"B"},{x:42,y:0,dx:1,dy:0,n:"Y"}],
+    box:{x0:-42,y0:-18,x1:42,y1:18},def:()=>({vth:2.5,voh:5}),draw:DRAW.xor,accent:"#7C6CFF",domain:"digital"},
+  tap:{name:"Ponto de conexão",prefix:"",cat:"Interno",sub:"",pins:[{x:0,y:0,dx:0,dy:0,n:""}],
+    box:{x0:0,y0:0,x1:0,y1:0},def:()=>({hostWire:""}),draw:()=>{},accent:"#E5AE42"},
 };
-const PAL_ORDER=[["Fonte",["source","junction"]],["Passivos",["resistor","capacitor"]],
+const PAL_ORDER=[
+  ["Fonte",["source"]],
+  ["Passivos",["resistor","capacitor"]],
+  ["Semicondutores",["led","diode","zener","npn","pnp"]],
   ["Controle",["switch","button","relay","pot","buzzer"]],
-  ["Semicondutores",["led","diode","zener","npn","pnp"]]];
+  ["Digital",["not","and","or","nand","nor","xor"]],
+];
+const PAL_OPEN_KEY="mechaanvil-pal-open";
+const PANEL_KEY="mechaanvil-panels";
 
 /* ================================================================
    GEOMETRIA
@@ -1355,8 +1475,11 @@ function rebuildGraph(){
   for(const c of S.comps.values()){
     const t=TYPES[c.type];
     for(let i=0;i<t.pins.length;i++)uf.find(pinKey(c.id,i));
-    if(c.type==="junction")for(let i=1;i<t.pins.length;i++)uf.union(pinKey(c.id,0),pinKey(c.id,i));
-    if(c.type==="gnd"){hasGnd=true;uf.union(pinKey(c.id,0),"@GND");}
+    if(c.type==="tap"){
+      if(c.params.reference){hasGnd=true;uf.union(pinKey(c.id,0),"@GND");}
+      const host=S.wires.get(c.params.hostWire);
+      if(host){uf.union(pinKey(c.id,0),pinKey(host.a.c,host.a.p));uf.union(pinKey(c.id,0),pinKey(host.b.c,host.b.p));}
+    }
   }
   if(!hasGnd){for(const c of S.comps.values())if(c.type==="source"){hasGnd=true;uf.union(pinKey(c.id,1),"@GND");break;}}
   for(const w of S.wires.values())uf.union(pinKey(w.a.c,w.a.p),pinKey(w.b.c,w.b.p));
@@ -1495,6 +1618,19 @@ function stampAll(dt,V,G,b,n,transient=true){
       const g=on?0.01:1e-9;
       const a=nd[0],k=nd[1];
       addG(a,a,g);addG(k,k,g);addG(a,k,-g);addG(k,a,-g);
+    }
+    else if(c.type==="not"||c.type==="and"||c.type==="or"||c.type==="nand"||c.type==="nor"||c.type==="xor"){
+      // Pull-down fraco nas entradas (entrada aberta = 0) + saída Thévenin
+      const gPull=1e-6;
+      for(let i=0;i<nd.length-1;i++) addG(nd[i],nd[i],gPull);
+      const out=nd[nd.length-1];
+      if(c.burned){ addG(out,out,1e-9); }
+      else {
+        const level=c._logicOut?5:0;
+        const ro=100,g=1/ro;
+        addG(out,out,g);
+        addB(out,level*g);
+      }
     }
     else if(c.type==="capacitor"){
       // Transiente: Euler implícito i=C·(v-v_anterior)/dt.
@@ -1641,6 +1777,36 @@ function exactEval(commit,dt){
         state:on?"Soarando":"Silencioso",stateClass:on?"st-ok":"st-off"});
       res.inj=[-i,i];c._lastVj={};
     }
+    else if(c.type==="not"||c.type==="and"||c.type==="or"||c.type==="nand"||c.type==="nor"||c.type==="xor"){
+      if(c.burned){
+        Object.assign(res,{v:V(nd[nd.length-1]),i:0,p:0,state:"Queimada — entrada acima de 5 V",stateClass:"st-danger",warn:true});
+        res.inj=new Array(nd.length).fill(0);c._lastVj={};
+        c.res=res;continue;
+      }
+      const vth=2.5;
+      const voh=5;
+      const hi=v=>V(v)>=vth;
+      let outLogic=false;
+      if(c.type==="not") outLogic=!hi(nd[0]);
+      else{
+        const a=hi(nd[0]),b=hi(nd[1]);
+        if(c.type==="and") outLogic=a&&b;
+        else if(c.type==="or") outLogic=a||b;
+        else if(c.type==="nand") outLogic=!(a&&b);
+        else if(c.type==="nor") outLogic=!(a||b);
+        else if(c.type==="xor") outLogic=a!==b;
+      }
+      c._logicOut=outLogic;
+      const out=nd[nd.length-1];
+      const vout=V(out);
+      const level=outLogic?voh:0;
+      const i=(level-vout)/100;
+      Object.assign(res,{v:vout,i,p:Math.abs(level*i),
+        state:outLogic?"ALTO (1)":"BAIXO (0)",stateClass:outLogic?"st-ok":"st-off"});
+      res.inj=nd.map((_,i)=>i===nd.length-1?i:0); // placeholder
+      res.inj=new Array(nd.length).fill(0);res.inj[nd.length-1]=i;
+      c._lastVj={};
+    }
     else if(c.type==="source"){
       const vout=V(nd[0])-V(nd[1]);
       const i=c._mode==="CC"?ILIM*c._ccDir-CC_G*vout:(c.params.v-vout)/RS_SRC;
@@ -1705,33 +1871,27 @@ function exactEval(commit,dt){
       res.inj=[-Ib,-Ic,-Ie];
       c._lastVj={vbe,vbc};c._ss={gf,gr,bf,br};
     }
-    else if(c.type==="gnd"){Object.assign(res,{v:0,i:0,state:"Referência 0 V",stateClass:"st-ok"});}
-    else if(c.type==="junction"){Object.assign(res,{v:V(nd[0]),state:"Nó de conexão",stateClass:"st-off"});}
     c.res=res;
   }
   SIM.pinV=pinV;
   for(const[k,v]of pinV)SIM.lastPinV.set(k,v);
 }
 function computeFlows(){
-  const vOf=(c,p)=>{const comp=S.comps.get(c);
-    if(comp.type==="junction")return"J:"+c;
-    if(comp.type==="gnd")return"GND";
+  const vOf=(c,p,seen=new Set())=>{const comp=S.comps.get(c);
+    if(comp.type==="tap"&&!seen.has(c)){seen.add(c);const host=S.wires.get(comp.params.hostWire);if(host)return vOf(host.a.c,host.a.p,seen);}
+    if(comp._nodes&&comp._nodes[p]===0)return"GND";
     return pinKey(c,p);};
   const residual=new Map(),adj=new Map(),edges=[];
   const addRes=(v,i)=>residual.set(v,(residual.get(v)||0)+i);
   const addAdj=(v,e)=>{if(!adj.has(v))adj.set(v,[]);adj.get(v).push(e);};
-  let gndSum=0;
   for(const c of S.comps.values()){
     if(!c.res)continue;
     const t=TYPES[c.type];
     for(let i=0;i<t.pins.length;i++){
       const inj=c.res.inj[i]||0;
-      if(c.type==="gnd")continue;
-      if(c._nodes[i]===0)gndSum+=inj;
       addRes(vOf(c.id,i),inj);
     }
   }
-  if(SIM.hasGnd){residual.set("GND",-gndSum);SIM.gndI=Math.abs(gndSum);}
   let ei=0;
   for(const w of S.wires.values()){
     const a=vOf(w.a.c,w.a.p),b=vOf(w.b.c,w.b.p);
@@ -1769,13 +1929,6 @@ function computeFlows(){
     w._va=SIM.pinV.get(pinKey(w.a.c,w.a.p));
     w._vb=SIM.pinV.get(pinKey(w.b.c,w.b.p));
   }
-  for(const c of S.comps.values()){
-    if(c.type!=="junction"||!c.res)continue;
-    let sum=0;
-    for(const w of S.wires.values())
-      if(w.a.c===c.id||w.b.c===c.id)sum+=Math.abs(w._I||0);
-    c.res.act=clamp(Math.log10(1+sum*1e3)/2.5,0,1);
-  }
 }
 function solveStep(dt,commit){
   if(!SIM.hasGnd){
@@ -1785,13 +1938,16 @@ function solveStep(dt,commit){
       if(c.type==="source"){c.res.vout=null;c.res.mode="CV";}
     }
     for(const w of S.wires.values()){w._I=0;w._va=null;w._vb=null;}
-    SIM.pinV=new Map();SIM.gndI=0;SIM.converged=true;
+    SIM.pinV=new Map();SIM.converged=true;
     return;
   }
-  for(let outer=0;outer<3;outer++){
+  // Recalcula fontes e portas digitais em conjunto. As portas são
+  // combinacionais: uma mudança nas entradas precisa atualizar a saída e
+  // resolver novamente a rede no mesmo passo de simulação.
+  for(let outer=0;outer<16;outer++){
     newtonSolve(dt,commit);
     if(!SIM.converged){
-      SIM.pinV=new Map();SIM.gndI=0;
+      SIM.pinV=new Map();
       for(const c of S.comps.values()){
         c.res={inj:new Array(TYPES[c.type].pins.length).fill(0),v:null,i:null,p:null,
           state:"Falha numérica — solução não convergiu",stateClass:"st-danger",warn:true};
@@ -1802,6 +1958,28 @@ function solveStep(dt,commit){
     }
     const V=i=>i===0?0:SIM.x[i-1];
     let changed=false;
+
+    // Atualiza o estado lógico com as tensões resolvidas nesta iteração.
+    // Repetir a solução permite propagar várias portas em cascata no mesmo passo.
+    for(const c of S.comps.values()){
+      if(!["not","and","or","nand","nor","xor"].includes(c.type))continue;
+      const nd=c._nodes;
+      const vth=2.5;
+      const hi=i=>V(i)>=vth;
+      let outLogic=false;
+      if(c.type==="not") outLogic=!hi(nd[0]);
+      else{
+        const a=hi(nd[0]),b=hi(nd[1]);
+        if(c.type==="and") outLogic=a&&b;
+        else if(c.type==="or") outLogic=a||b;
+        else if(c.type==="nand") outLogic=!(a&&b);
+        else if(c.type==="nor") outLogic=!(a||b);
+        else if(c.type==="xor") outLogic=a!==b;
+      }
+      if(!!c._logicOut!==outLogic){c._logicOut=outLogic;changed=true;}
+    }
+
+    // Mantém a comutação CV/CC das fontes.
     for(const c of S.comps.values()){
       if(c.type!=="source")continue;
       const vout=V(c._nodes[0])-V(c._nodes[1]);
@@ -1834,7 +2012,19 @@ function shortToast(c){
 function integrateDamage(dt){
   for(const c of S.comps.values()){
     if(c.burned||!c.res)continue;
-    if(c.type==="led"){
+    if(["not","and","or","nand","nor","xor"].includes(c.type)){
+      const inputCount=(c._nodes||[]).length-1;
+      let over=null;
+      for(let pin=0;pin<inputCount;pin++){
+        const voltage=SIM.pinV.get(pinKey(c.id,pin));
+        if(Number.isFinite(voltage)&&voltage>5.000001){over=voltage;break;}
+      }
+      if(over!==null){
+        burnComp(c,`Porta lógica ${c.label} queimada — entrada recebeu ${fmtV(over)}, acima do limite de 5 V.`);
+        c.res={...(c.res||{}),state:"Queimada — sobretensão na entrada",stateClass:"st-danger",warn:true};
+      }
+    }
+    else if(c.type==="led"){
       const i=c.res.i||0;
       if(i>0.03){c._dmg=(c._dmg||0)+dt*(i/0.03);
         if(c._dmg>0.25)burnComp(c,`LED ${c.label} danificado — ${fmtI(i)} excedeu o limite simplificado de 30 mA. Use um resistor em série para limitar a corrente.`);}
@@ -1896,6 +2086,9 @@ function estimateTau(cap){
       pair(nd[1],nd[2],1/(R*(1-pos)));
     }
     else if(c.type==="buzzer")pair(nd[0],nd[1],c._buzzOn?0.01:1e-9);
+    else if(c.type==="not"||c.type==="and"||c.type==="or"||c.type==="nand"||c.type==="nor"||c.type==="xor"){
+      /* saída modelada vs GND no stamp principal */
+    }
     else if(c.type==="source")pair(nd[0],nd[1],c._mode==="CC"?CC_G:1/RS_SRC);
     else if(c.type==="capacitor")pair(nd[0],nd[1],1e-9);
     else if(c.type==="led"||c.type==="diode"||c.type==="zener")pair(nd[0],nd[1],c.burned?1e-9:(c._ss?c._ss.g:1e-9));
@@ -2069,6 +2262,7 @@ function render(time,dtReal){
 
   const hoverC=S.hover&&S.hover.kind==="comp"?S.hover.c:null;
   for(const c of S.comps.values()){
+    if(c.type==="tap")continue;
     const t=TYPES[c.type];
     const target=c._litTarget||0;
     c._lit=(c._lit||0)+(target-(c._lit||0))*Math.min(1,dtReal*10);
@@ -2136,7 +2330,7 @@ function render(time,dtReal){
 
   ctx.textAlign="center";ctx.textBaseline="top";
   for(const c of S.comps.values()){
-    if(c.type==="junction")continue;
+    if(c.type==="tap")continue;
     const bb=compAABB(c);
     const cx=(bb.x0+bb.x1)/2;
     let val="";
@@ -2151,7 +2345,9 @@ function render(time,dtReal){
     else if(c.type==="button")val=(c.params.mode||"NA")+(c.params.pressed?" · press":"");
     else if(c.type==="relay")val=c._relayOn?"ON":"OFF";
     else if(c.type==="pot")val=((c.params.pos??0.5)*100).toFixed(0)+"% · "+fmtR(c.params.r||10000);
-    else if(c.type==="buzzer")val=c._buzzOn?"♪":"off";
+    else if(c.type==="buzzer")val=c._buzzOn?"ativo":"off";
+    else if(c.type==="not"||c.type==="and"||c.type==="or"||c.type==="nand"||c.type==="nor"||c.type==="xor")
+      val=c._logicOut?"1":"0";
     ctx.font="600 11px Barlow,system-ui,sans-serif";
     ctx.fillStyle="rgba(20,30,45,.92)";
     ctx.fillText(c.label,cx,bb.y1+7);
@@ -2196,11 +2392,6 @@ function render(time,dtReal){
         ctx.strokeStyle="rgba(10,108,134,.55)";ctx.lineWidth=1;ctx.stroke();
         ctx.fillStyle="#0A6C86";ctx.textAlign="center";ctx.fillText(txt,pw.x,pw.y-17);
       }
-    }
-    for(const c of S.comps.values())if(c.type==="gnd"){
-      const bb=compAABB(c);
-      ctx.fillStyle="rgba(18,140,90,.95)";ctx.textAlign="center";
-      ctx.fillText("0 V",(bb.x0+bb.x1)/2,bb.y1+16);
     }
   }
   if(S.showI){
@@ -2287,9 +2478,11 @@ const tooltipEl=$("tooltip");
 let ttLastHTML="";
 function ttRow(label,val,cy){return`<div class="tt-row"><span>${label}</span><b class="${cy?'cy':''}">${val}</b></div>`;}
 function endpointLabel(ref){const c=S.comps.get(ref.c);if(!c)return"?";
+  if(c.type==="tap")return"fio";
   return c.label+"."+TYPES[c.type].pins[ref.p].n;}
 function buildTooltipHTML(h){
   if(!h)return"";
+  if(h.kind==="wirePoint")return `<div class="tt-title">Conexão de fio</div><div class="tt-hint">Clique para unir este fio ao ponto selecionado</div>`;
   if(h.kind==="pin"){
     const c=h.c,t=TYPES[c.type];const pn=t.pins[h.p].n;
     const node=c._nodes?c._nodes[h.p]:null;
@@ -2297,7 +2490,6 @@ function buildTooltipHTML(h){
     let html=`<div class="tt-title"><span class="tt-dot" style="background:${t.accent}"></span>${c.label} · pino ${pn}</div>`;
     html+=ttRow("Tensão (ref.)",SIM.hasGnd?fmtV(v):"—",true);
     html+=ttRow("Nó",node===0?"Ref.":node!=null?"N"+node:"—");
-    if(c.type==="gnd")html+=ttRow("Corrente de retorno",fmtI(SIM.gndI));
     html+=S.wiring?`<div class="tt-hint">clique para conectar o fio aqui</div>`:`<div class="tt-hint">clique para iniciar um fio</div>`;
     return html;
   }
@@ -2312,7 +2504,7 @@ function buildTooltipHTML(h){
     }else html+=ttRow("Sentido","sem corrente");
     html+=ttRow("V em "+endpointLabel(w.a),SIM.hasGnd?fmtV(w._va):"—",true);
     html+=ttRow("V em "+endpointLabel(w.b),SIM.hasGnd?fmtV(w._vb):"—",true);
-    if(Math.abs(I)>1.5)html+=`<div class="tt-hint" style="color:var(--warn)">⚠ corrente elevada — risco de aquecimento</div>`;
+    if(Math.abs(I)>1.5)html+=`<div class="tt-hint" style="color:var(--warn)">Corrente elevada — risco de aquecimento</div>`;
     return html;
   }
   if(h.kind==="comp"){
@@ -2361,14 +2553,13 @@ function buildTooltipHTML(h){
     }else if(c.type==="buzzer"){
       html+=ttRow("Estado",c._buzzOn?"soarando":"silencioso")+ttRow("Tensão",fmtV(r.v),true)+ttRow("Corrente",fmtI(r.i));
       html+=`<div class="tt-hint">ativa com |V| ≥ 1,5 V</div>`;
+    }else if(c.type==="not"||c.type==="and"||c.type==="or"||c.type==="nand"||c.type==="nor"||c.type==="xor"){
+      html+=ttRow("Saída",c._logicOut?"ALTO (1)":"BAIXO (0)")+ttRow("Limiar VIH",sig(c.params.vth??2.5)+" V")+ttRow("VOH", "5 V");
+      html+=`<div class="tt-hint">0 V = baixo · 5 V = alto · acima de 5 V = queima</div>`;
     }else if(c.type==="source"){
       html+=ttRow("Tensão ajustada",sig(c.params.v)+" V");
       html+=ttRow("Saída real",fmtV(r.vout),true)+ttRow("Corrente",fmtI(r.i));
       html+=ttRow("Potência",fmtP(r.p||0));
-    }else if(c.type==="gnd"){
-      html+=ttRow("Tensão","0 V (referência)",true)+ttRow("Retorno total",fmtI(SIM.gndI));
-    }else if(c.type==="junction"){
-      html+=ttRow("Tensão do nó",fmtV(r.v),true);
     }
     if(r.state)html+=`<span class="tt-state ${r.stateClass||'st-off'}">${r.state}</span>`;
     return html;
@@ -2378,8 +2569,8 @@ function buildTooltipHTML(h){
 function updateTooltip(now){
   const h=S.hover;
   const busy=S.placing||dragState.comp||dragState.pan;
-  if(!h||busy||(S.wiring&&h.kind!=="pin")){tooltipEl.classList.remove("show");ttLastHTML="";return;}
-  const key=h.kind==="pin"?`p:${h.c.id}:${h.p}`:h.kind==="wire"?`w:${h.w.id}`:`c:${h.c.id}`;
+  if(!h||busy||(S.wiring&&h.kind!=="pin"&&h.kind!=="wirePoint")){tooltipEl.classList.remove("show");ttLastHTML="";return;}
+  const key=h.kind==="pin"?`p:${h.c.id}:${h.p}`:h.kind==="wire"||h.kind==="wirePoint"?`w:${h.w.id}`:`c:${h.c.id}`;
   if(key!==S.hoverKey){S.hoverKey=key;S.hoverSince=now;}
   const delay=S.wiring?0:120;
   if(now-S.hoverSince<delay){tooltipEl.classList.remove("show");return;}
@@ -2402,6 +2593,7 @@ function pick(wx,wy){
   const k=S.view.k;
   let best=null,bd=1e9;
   for(const c of S.comps.values()){
+    if(c.type==="tap")continue;
     const t=TYPES[c.type];
     for(let i=0;i<t.pins.length;i++){
       const pw=pinWorld(c,i);
@@ -2410,8 +2602,23 @@ function pick(wx,wy){
     }
   }
   if(best)return best;
+  if(S.wiring){
+    let near=null,nd=1e9;
+    for(const w of S.wires.values()){
+      if(!w._pts)continue;
+      for(let i=1;i<w._pts.length;i++){
+        const a=w._pts[i-1],b=w._pts[i],dx=b.x-a.x,dy=b.y-a.y;
+        const den=dx*dx+dy*dy||1;
+        const t=clamp(((wx-a.x)*dx+(wy-a.y)*dy)/den,0,1);
+        const x=a.x+t*dx,y=a.y+t*dy,d=Math.hypot(wx-x,wy-y);
+        if(d<7/k&&d<nd){nd=d;near={kind:"wirePoint",w,x,y};}
+      }
+    }
+    if(near)return near;
+  }
   bd=1e9;
   for(const c of S.comps.values()){
+    if(c.type==="tap")continue;
     const b=TYPES[c.type].box;
     const lp=rotPt(wx-c.x,wy-c.y,-c.rot);
     if(lp.x>=b.x0-3&&lp.x<=b.x1+3&&lp.y>=b.y0-3&&lp.y<=b.y1+3){
@@ -2444,7 +2651,13 @@ function updateHover(){
 }
 function setSel(sel){S.sel=sel;buildProps();}
 function startWiring(c,p,sticky){S.wiring={c:c.id,p,sticky,pts:[]};S.hoverKey="";}
-function completeWiring(c,p){
+function addWireTap(w,x,y){
+  const id="c"+(SEQ++);
+  const c={id,type:"tap",x,y,rot:0,label:"",params:{hostWire:w.id},burned:false,
+    _v:0,_dmg:0,_lit:0,_litTarget:0,_mode:"CV",_ccDir:1,res:null};
+  S.comps.set(id,c);S.graphDirty=true;S.needStatic=true;return c;
+}
+function finishWiringTo(c,p,alreadyUndo=false){
   const from=S.wiring;
   if(from.c===c.id&&from.p===p){S.wiring=null;return;}
   for(const w of S.wires.values()){
@@ -2452,11 +2665,18 @@ function completeWiring(c,p){
                (w.b.c===from.c&&w.b.p===from.p&&w.a.c===c.id&&w.a.p===p);
     if(same){toast("info","Esses terminais já estão conectados.");S.wiring=null;return;}
   }
-  pushUndo();
+  if(!alreadyUndo)pushUndo();
   const id="w"+(SEQ++);
   S.wires.set(id,{id,a:{c:from.c,p:from.p},b:{c:c.id,p},color:WIRECOLORS[S.wireColorIdx++%WIRECOLORS.length],pts:(from.pts||[]).map(q=>({x:q.x,y:q.y})),_phase:0,_I:0});
   S.wiring=null;S.graphDirty=true;S.needStatic=true;
   AudioEngine.connect();
+}
+function completeWiring(c,p){finishWiringTo(c,p,false);}
+function completeWiringAtWire(w,x,y){
+  if(!S.wiring)return;
+  pushUndo();
+  const tap=addWireTap(w,x,y);
+  finishWiringTo(tap,0,true);
 }
 function placeComp(type,x,y,rot,params){
   const t=TYPES[type];
@@ -2488,6 +2708,28 @@ function setSwitch(c,closed){
   if(c.params.closed===closed)return;
   pushUndo();c.params.closed=closed;S.needStatic=true;AudioEngine.tick();
   document.querySelectorAll("#segSw button").forEach(x=>x.classList.toggle("on",(x.dataset.v==="1")===closed));
+}
+function loadPanels(){
+  try{return JSON.parse(localStorage.getItem(PANEL_KEY)||"{}");}catch(e){return {};}
+}
+function applyPanels(){
+  const p=loadPanels();
+  const main=document.querySelector("main");
+  if(!main)return;
+  main.classList.toggle("no-pal",p.pal===false);
+  const tp=$("togPal");
+  if(tp)tp.classList.toggle("on",p.pal!==false);
+}
+function togglePanel(which){
+  const p=loadPanels();
+  if(which==="pal")p.pal=!(p.pal!==false);
+  try{localStorage.setItem(PANEL_KEY,JSON.stringify(p));}catch(e){}
+  applyPanels();
+}
+function bindPanelToggles(){
+  const tp=$("togPal");
+  if(tp)tp.onclick=()=>togglePanel("pal");
+  applyPanels();
 }
 function setButtonPressed(c,pressed){
   if(!!c.params.pressed===!!pressed)return;
@@ -2538,7 +2780,7 @@ function touchBeginLongPress(){
 function touchTap(pt){
   if(S.placing){const w=touchWorld(pt);pushUndo();const c=placeComp(S.placing.type,snap(w.x),snap(w.y),S.placing.rot);AudioEngine.place();S.placing=null;updatePlaceHint();markPaletteArmed();setSel({kind:"comp",id:c.id});return;}
   const h=touchHit(pt);
-  if(S.wiring){if(h&&h.kind==="pin")completeWiring(h.c,h.p);else{const w=touchWorld(pt),q={x:snap(w.x),y:snap(w.y)};S.wiring.pts.push(q);}return;}
+  if(S.wiring){if(h&&h.kind==="pin")completeWiring(h.c,h.p);else if(h&&h.kind==="wirePoint")completeWiringAtWire(h.w,h.x,h.y);else{const w=touchWorld(pt),q={x:snap(w.x),y:snap(w.y)};S.wiring.pts.push(q);}return;}
   if(h&&h.kind==="pin"){startWiring(h.c,h.p,false);return;}
   if(h&&h.kind==="comp"){setSel({kind:"comp",id:h.c.id});if(h.c.type==="switch")setSwitch(h.c,!h.c.params.closed);return;}
   if(h&&h.kind==="wire"){setSel({kind:"wire",id:h.w.id});return;}
@@ -2608,6 +2850,7 @@ cv.addEventListener("pointerdown",e=>{
   const hit=pick(w.x,w.y);
   if(S.wiring){
     if(hit&&hit.kind==="pin")completeWiring(hit.c,hit.p);
+    else if(hit&&hit.kind==="wirePoint")completeWiringAtWire(hit.w,hit.x,hit.y);
     else{
       const q={x:snap(w.x),y:snap(w.y)};
       const last=S.wiring.pts.length?S.wiring.pts[S.wiring.pts.length-1]:null;
@@ -2665,6 +2908,8 @@ cv.addEventListener("pointerup",e=>{
       const h=S.hover;
       if(h&&h.kind==="pin"&&!(h.c.id===S.wiring.c&&h.p===S.wiring.p)){
         completeWiring(h.c,h.p);
+      }else if(h&&h.kind==="wirePoint"){
+        completeWiringAtWire(h.w,h.x,h.y);
       }else if(dragState.moved){S.wiring=null;}
       else S.wiring.sticky=true;
     }
@@ -2723,7 +2968,6 @@ window.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
     if(S.placing){S.placing=null;updatePlaceHint();markPaletteArmed();}
     else if(S.wiring)S.wiring=null;
-    else if($("helpCard").classList.contains("open"))$("helpCard").classList.remove("open");
     else setSel(null);
     if(typing)e.target.blur();
     return;
@@ -2772,24 +3016,68 @@ function drawIcon(canvas,type){
   const fake={type,params:t.def(),res:{vout:type==="source"?5:null,mode:"CV"},_lit:type==="led"?.55:0,burned:false};
   t.draw(g,fake);
 }
+function loadPalOpen(){
+  try{return JSON.parse(localStorage.getItem(PAL_OPEN_KEY)||"{}");}catch(e){return {};}
+}
+function savePalOpen(map){try{localStorage.setItem(PAL_OPEN_KEY,JSON.stringify(map));}catch(e){}}
 function buildPalette(){
-  const list=$("paletteList");
+  const list=$("paletteList");list.innerHTML="";
+  const openMap=loadPalOpen();
+  // default: open first two + Digital if present
   for(const[cat,types]of PAL_ORDER){
-    const grp=document.createElement("div");grp.className="pal-group";
-    grp.innerHTML=`<h3>${cat}</h3>`;
+    if(openMap[cat]==null) openMap[cat]=(cat==="Digital"||cat==="Fonte & terra"||cat==="Controle");
+    const grp=document.createElement("div");
+    grp.className="pal-group"+(openMap[cat]?" open":"");
+    grp.dataset.cat=cat;
+    const hd=document.createElement("button");
+    hd.type="button";hd.className="pal-group-hd";
+    hd.innerHTML=`<svg class="chev ic"><use href="#i-chev"/></svg><span>${cat}</span><span class="cnt">${types.length}</span>`;
+    hd.addEventListener("click",()=>{
+      grp.classList.toggle("open");
+      openMap[cat]=grp.classList.contains("open");
+      savePalOpen(openMap);
+    });
+    const body=document.createElement("div");body.className="pal-group-body";
     for(const type of types){
-      const t=TYPES[type];
+      const t=TYPES[type];if(!t)continue;
       const card=document.createElement("button");
-      card.className="card";card.dataset.type=type;card.title=t.name+" — arraste ou clique";
+      card.className="card";card.dataset.type=type;
+      if(t.domain==="digital"||t.cat==="Digital")card.dataset.domain="digital";
+      card.dataset.search=(t.name+" "+t.sub+" "+type+" "+(t.cat||"")).toLowerCase();
+      card.title=t.name+" — arraste ou clique";
       const ic=document.createElement("canvas");ic.width=124;ic.height=80;
       drawIcon(ic,type);
       const txt=document.createElement("div");txt.className="txt";
       txt.innerHTML=`<b>${t.name}</b><small>${t.sub}</small>`;
       card.appendChild(ic);card.appendChild(txt);
       bindPaletteCard(card,type);
-      grp.appendChild(card);
+      body.appendChild(card);
     }
+    grp.appendChild(hd);grp.appendChild(body);
     list.appendChild(grp);
+  }
+  savePalOpen(openMap);
+  const search=$("palSearch");
+  if(search && !search._bound){
+    search._bound=true;
+    search.addEventListener("input",()=>filterPalette(search.value));
+  }
+}
+function filterPalette(q){
+  q=(q||"").trim().toLowerCase();
+  const list=$("paletteList");
+  for(const grp of list.querySelectorAll(".pal-group")){
+    let visible=0;
+    for(const card of grp.querySelectorAll(".card")){
+      const ok=!q||(card.dataset.search||"").includes(q);
+      card.style.display=ok?"":"none";
+      if(ok)visible++;
+    }
+    grp.classList.toggle("pal-empty",visible===0);
+    // while searching, auto-expand groups with hits
+    if(q && visible>0) grp.classList.add("open");
+    const cnt=grp.querySelector(".cnt");
+    if(cnt) cnt.textContent=String(visible);
   }
 }
 let hintKey="";
@@ -2903,12 +3191,12 @@ function buildProps(){
       </div>
       <ul class="tips">
         <li><svg class="ic"><use href="#i-plus"/></svg>Arraste componentes da esquerda para a bancada.</li>
-        <li><svg class="ic"><use href="#i-zap"/></svg>Clique nos terminais para criar fios; vários fios num terminal formam um nó.</li>
+        <li><svg class="ic"><use href="#i-zap"/></svg>Clique nos terminais para criar fios; clique sobre outro fio para criar uma conexão elétrica.</li>
         <li><svg class="ic"><use href="#i-info"/></svg>Passe o mouse sobre pinos e fios para medir V e I ao vivo.</li>
         <li><svg class="ic"><use href="#i-warn"/></svg>LED sem resistor limitador queima — a fonte protege contra curtos (CC 3 A).</li>
       </ul>`;
     propLive=()=>{
-      setText("sumComps",S.comps.size);
+      setText("sumComps",[...S.comps.values()].filter(c=>c.type!=="tap").length);
       setText("sumNodes",SIM.hasGnd?SIM.n+1:SIM.n);
       let src=0,pow=0;
       for(const c of S.comps.values())if(c.type==="source"){src++;pow+=(c.res&&c.res.p)||0;}
@@ -3110,16 +3398,17 @@ function buildProps(){
     extra=`<div class="pp-note">Buzzer piezo idealizado. Ativa com |V| ≥ 1,5 V e consome corrente como ~100 Ω. A frequência é indicativa (som do navegador usa tom fixo).</div>`;
     propFields=[["rv0",r=>fmtV(r.v)],["rv1",r=>fmtI(r.i)],["rv2",r=>r.state||"—"]];
   }
-  else if(c.type==="gnd"){
-    reads=`<div class="pp-read"><span>Tensão</span><b class="cy">0 V</b></div>
-      <div class="pp-read"><span>Corrente de retorno</span><b id="rv0">—</b></div>`;
-    extra=`<div class="pp-note">Referência do circuito. Todas as medições de tensão são relativas a este ponto. Vários GNDs são o mesmo nó.</div>`;
-    propFields=[["rv0",()=>fmtI(SIM.gndI)]];
-  }
-  else if(c.type==="junction"){
-    reads=`<div class="pp-read"><span>Tensão do nó</span><b class="cy" id="rv0">—</b></div>`;
-    extra=`<div class="pp-note">Um ponto de conexão com 4 vias — todos os terminais são o mesmo nó elétrico.</div>`;
-    propFields=[["rv0",r=>fmtV(r.v)]];
+  else if(c.type==="not"||c.type==="and"||c.type==="or"||c.type==="nand"||c.type==="nor"||c.type==="xor"){
+    param=`<div class="pp-sec"><label>Limiar VIH (1 lógico)</label>
+      <input type="range" id="rngGateVth" min="0.5" max="12" step="0.1" value="${c.params.vth??2.5}" style="--acc:var(--violet)">
+      <div class="pp-valrow"><input class="pp-num" id="numGateVth"><select class="pp-unit"><option>V</option></select></div></div>
+      <div class="pp-sec"><label>Nível alto de saída (VOH)</label>
+      <input type="range" id="rngGateVoh" min="1" max="15" step="0.1" value="${c.params.voh||5}" style="--acc:var(--violet)">
+      <div class="pp-valrow"><input class="pp-num" id="numGateVoh"><select class="pp-unit"><option>V</option></select></div></div>`;
+    reads=`<div class="pp-read"><span>Saída</span><b class="cy" id="rv0">—</b></div>
+      <div class="pp-read"><span>V em Y</span><b id="rv1">—</b></div>`;
+    extra=`<div class="pp-note">Porta lógica com níveis de 5 V: 0 V é nível baixo e 5 V é nível alto (limiar interno de 2,5 V). A saída fornece 0 V ou 5 V. Entradas acima de 5 V queimam a porta. Alimentação interna idealizada; não representa atraso nem corrente de entrada.</div>`;
+    propFields=[["rv0",r=>r.state||"—"],["rv1",r=>fmtV(r.v)]];
   }
   propsBody.innerHTML=head+param+
     `<div class="pp-reads">${reads}</div>
@@ -3280,6 +3569,26 @@ function buildProps(){
       num.value=c.params.freq;afterParamChange();
     });
   }
+  else if(c.type==="not"||c.type==="and"||c.type==="or"||c.type==="nand"||c.type==="nor"||c.type==="xor"){
+    const rngT=$("rngGateVth"),numT=$("numGateVth");
+    bindRange(rngT,v=>{c.params.vth=v;if(document.activeElement!==numT)numT.value=sig(v,2);afterParamChange();});
+    numT.value=sig(c.params.vth??2.5,2);
+    numT.addEventListener("change",()=>{
+      const v=numVal(numT);
+      if(v==null){numT.value=sig(c.params.vth??2.5,2);return;}
+      c.params.vth=clamp(v,0.5,12);rngT.value=c.params.vth;sliderFill(rngT);
+      numT.value=sig(c.params.vth,2);afterParamChange();
+    });
+    const rngO=$("rngGateVoh"),numO=$("numGateVoh");
+    bindRange(rngO,v=>{c.params.voh=v;if(document.activeElement!==numO)numO.value=sig(v,2);afterParamChange();});
+    numO.value=sig(c.params.voh||5,2);
+    numO.addEventListener("change",()=>{
+      const v=numVal(numO);
+      if(v==null){numO.value=sig(c.params.voh||5,2);return;}
+      c.params.voh=clamp(v,1,15);rngO.value=c.params.voh;sliderFill(rngO);
+      numO.value=sig(c.params.voh,2);afterParamChange();
+    });
+  }
   else if(c.type==="source"){
     const rng=$("rngV"),num=$("numV");
     bindRange(rng,v=>{c.params.v=v;if(document.activeElement!==num)num.value=sig(v,3);afterParamChange();});
@@ -3293,7 +3602,7 @@ function buildProps(){
   }
   propLive=()=>{
     const r=c.res||{};
-    for(const[id,fn]of propFields)setText(id,SIM.hasGnd||c.type==="gnd"?fn(r):"—");
+    for(const[id,fn]of propFields)setText(id,SIM.hasGnd?fn(r):"—");
     const st=$("ppState");
     if(st){st.textContent=r.state||"—";st.className="tt-state "+(r.stateClass||"st-off");}
     const heat=$("heatBar");if(heat)heat.style.width=clamp((r.p||0)/0.5*100,0,100)+"%";
@@ -3340,26 +3649,39 @@ function restore(json){
   S.comps.clear();S.wires.clear();S.sel=null;S.wiring=null;S.placing=null;
   updatePlaceHint();markPaletteArmed();
   for(const k in counters)delete counters[k];
+  const legacyJunctions=new Set((data.comps||[]).filter(d=>d.type==="junction").map(d=>d.id));
+  const legacyGnds=new Set((data.comps||[]).filter(d=>d.type==="gnd").map(d=>d.id));
+  const legacyHost=new Map();
+  for(const w of data.wires||[]){
+    for(const ref of [w.a,w.b])if(ref&&legacyJunctions.has(ref.c)&&!legacyHost.has(ref.c))legacyHost.set(ref.c,w.id);
+  }
   for(const d of data.comps){
-    if(!TYPES[d.type])continue;
-    const t=TYPES[d.type];
-    const params=Object.assign(t.def(),d.params||{});
+    let type=d.type;
+    const extra={};
+    if(type==="junction"){type="tap";extra.hostWire=legacyHost.get(d.id)||"";}
+    if(type==="gnd"){type="tap";extra.reference=true;}
+    if(!TYPES[type])continue;
+    const t=TYPES[type];
+    const params=Object.assign(t.def(),d.params||{},extra);
     if(params.r!=null)params.r=clamp(+params.r||1000,1,1e7);
     if(params.c!=null)params.c=clamp(+params.c||1e-6,1e-12,1e-2);
     if(params.beta!=null)params.beta=clamp(+params.beta||100,10,500);
     if(params.vz!=null)params.vz=clamp(+params.vz||5.1,2.4,24);
     if(params.v!=null)params.v=clamp(+params.v||5,0,30);
     if(params.color!=null&&!LEDCOLORS[params.color])params.color="red";
-    S.comps.set(d.id,{id:d.id,type:d.type,x:+d.x||0,y:+d.y||0,rot:+d.rot||0,
-      label:String(d.label||nextLabel(t.prefix)).slice(0,12),params,burned:!!d.burned,
+    S.comps.set(d.id,{id:d.id,type,x:+d.x||0,y:+d.y||0,rot:+d.rot||0,
+      label:type==="tap"?"":String(d.label||nextLabel(t.prefix)).slice(0,12),params,burned:!!d.burned,
       _v:0,_dmg:0,_lit:0,_litTarget:0,_mode:"CV",_ccDir:1,res:null});
   }
   for(const d of data.wires){
-    if(!d.a||!d.b||!Number.isInteger(d.a.p)||!Number.isInteger(d.b.p))continue;
-    if(!S.comps.has(d.a.c)||!S.comps.has(d.b.c))continue;
-    const ca=S.comps.get(d.a.c),cb=S.comps.get(d.b.c);
-    if(d.a.p<0||d.b.p<0||d.a.p>=TYPES[ca.type].pins.length||d.b.p>=TYPES[cb.type].pins.length)continue;
-    S.wires.set(d.id,{id:d.id,a:{c:d.a.c,p:d.a.p},b:{c:d.b.c,p:d.b.p},
+    if(!d.a||!d.b)continue;
+    const ar={c:d.a.c,p:legacyJunctions.has(d.a.c)||legacyGnds.has(d.a.c)?0:d.a.p};
+    const br={c:d.b.c,p:legacyJunctions.has(d.b.c)||legacyGnds.has(d.b.c)?0:d.b.p};
+    if(!Number.isInteger(ar.p)||!Number.isInteger(br.p))continue;
+    if(!S.comps.has(ar.c)||!S.comps.has(br.c))continue;
+    const ca=S.comps.get(ar.c),cb=S.comps.get(br.c);
+    if(ar.p<0||br.p<0||ar.p>=TYPES[ca.type].pins.length||br.p>=TYPES[cb.type].pins.length)continue;
+    S.wires.set(d.id,{id:d.id,a:ar,b:br,
       color:WIRECOLORS.includes(d.color)?d.color:WIRECOLORS[0],
       pts:Array.isArray(d.pts)?d.pts.filter(q=>q&&isFinite(q.x)&&isFinite(q.y)).slice(0,40).map(q=>({x:+q.x,y:+q.y})):[],_phase:0,_I:0});
   }
@@ -3445,9 +3767,7 @@ $("soundBtn").onclick=()=>{
   if(S.sound)AudioEngine.tick();
   saveSettings();
 };
-$("helpBtn").onclick=()=>{$("helpCard").classList.toggle("open");AudioEngine.tick();};
 $("fxBtn").onclick=()=>{$("simbar").classList.toggle("show-fx");AudioEngine.tick();};
-$("helpClose").onclick=()=>{$("helpCard").classList.remove("open");try{localStorage.setItem("fluxolab-help","1");}catch(e){}};
 $("demoClose").onclick=()=>$("demoChip").style.display="none";
 function showDemoChip(title,desc){
   $("demoTitle").textContent="Exemplo — "+title;
@@ -3487,12 +3807,10 @@ const DEMOS={
     build(){
       const v=placeComp("source",130,330,0,{v:12});
       const r=placeComp("resistor",330,120,0,{r:470});
-      const j=placeComp("junction",520,120);
       const z=placeComp("zener",520,250,Math.PI*1.5,{vz:5.1});
       const r2=placeComp("resistor",680,250,Math.PI/2,{r:1000});
-      wire(v,0,r,0,"#FF5C5C");wire(r,1,j,3,"#FFB020");
-      wire(j,1,z,1,"#33E0FF");wire(z,0,v,1,"#9FB6CC");
-      wire(j,2,r2,0,"#33E0FF");wire(r2,1,v,1,"#9FB6CC");
+      wire(v,0,r,0,"#FF5C5C");wire(r,1,z,1,"#FFB020");
+      wire(r,1,r2,0,"#33E0FF");wire(z,0,v,1,"#9FB6CC");wire(r2,1,v,1,"#9FB6CC");
     }},
   sw:{title:"Interruptor + LED",desc:"Clique no interruptor SW1 para ligar e desligar o LED. Ele começa aberto.",
     build(){
@@ -3506,39 +3824,46 @@ const DEMOS={
   npn:{title:"Chave com transistor",desc:"Com β = 100 o transistor satura e o LED verde acende. Selecione Q1 e diminua β: abaixo de ~40 ele entra em região ativa e o LED esmaece — Iᶜ = β·Iᵇ ao vivo.",
     build(){
       const v=placeComp("source",120,300,0,{v:9});
-      const j=placeComp("junction",260,110);
       const rc=placeComp("resistor",430,110,0,{r:470});
       const l=placeComp("led",600,110,0,{color:"green"});
       const q=placeComp("npn",640,260,0,{beta:100});
       const rb=placeComp("resistor",480,260,0,{r:22000});
-      wire(v,0,j,3,"#FF5C5C");wire(j,2,rc,0,"#FF5C5C");
+      wire(v,0,rc,0,"#FF5C5C");wire(v,0,rb,0,"#7C6CFF");
       wire(rc,1,l,0,"#FFB020");wire(l,1,q,1,"#3DDC97");
-      wire(j,1,rb,0,"#7C6CFF");wire(rb,1,q,0,"#7C6CFF");
+      wire(rb,1,q,0,"#7C6CFF");
       wire(q,2,v,1,"#9FB6CC");
     }},
   relay:{title:"Relé SPDT + LED",desc:"O interruptor alimenta a bobina do relé (A1–A2). Em repouso o contato NC fica fechado; ao energizar, COM–NO fecha e o LED acende. Observe o palito do armadura subir/descer e o LED da bobina.",
     build(){
-      // Fonte 5 V
       const v=placeComp("source",120,280,0,{v:5});
-      // Interruptor na bobina
       const s=placeComp("switch",300,140,0,{closed:false});
-      // Relé
       const rl=placeComp("relay",480,200,0,{vth:3.5});
-      // Carga no contato NO: resistor + LED
       const r=placeComp("resistor",680,140,0,{r:220});
       const l=placeComp("led",820,140,0,{color:"red"});
-      // Junção no + da fonte para ramificar bobina e COM
-      const j=placeComp("junction",220,140);
-      // Fiação da bobina: V+ → SW → A1 ; A2 → V−
-      wire(v,0,j,1,"#FF5C5C");          // V+ → junção
-      wire(j,2,s,0,"#FF5C5C");           // junção → SW
-      wire(s,1,rl,0,"#33E0FF");          // SW → A1 (bobina)
-      wire(rl,1,v,1,"#9FB6CC");          // A2 → V−
-      // Fiação do contato: V+ → COM ; NO → R → LED → V−
-      wire(j,0,rl,2,"#FFB020");          // junção (V+) → COM
-      wire(rl,3,r,0,"#FFB020");          // NO → resistor
-      wire(r,1,l,0,"#FF5CA8");           // R → LED
-      wire(l,1,v,1,"#9FB6CC");           // LED → V−
+      wire(v,0,s,0,"#FF5C5C");
+      wire(s,1,rl,0,"#33E0FF");
+      wire(rl,1,v,1,"#9FB6CC");
+      wire(v,0,rl,2,"#FFB020");
+      wire(rl,3,r,0,"#FFB020");
+      wire(r,1,l,0,"#FF5CA8");
+      wire(l,1,v,1,"#9FB6CC");
+    }},
+  and:{title:"Porta AND + LED",desc:"Dois interruptores alimentam as entradas A e B de uma porta E (AND). Só quando ambos estão fechados a saída Y fica em ALTO e o LED acende. Categoria Digital separada da eletrônica analógica.",
+    build(){
+      const v=placeComp("source",100,300,0,{v:5});
+      const s1=placeComp("switch",280,100,0,{closed:false});
+      const s2=placeComp("switch",280,220,0,{closed:false});
+      const g=placeComp("and",480,160,0,{vth:2.5,voh:5});
+      const r=placeComp("resistor",660,160,0,{r:220});
+      const l=placeComp("led",800,160,0,{color:"green"});
+      wire(v,0,s1,0,"#FF5C5C");
+      wire(v,0,s2,0,"#FF5C5C");
+      wire(s1,1,g,0,"#7C6CFF");
+      wire(s2,1,g,1,"#7C6CFF");
+      wire(g,2,r,0,"#33E0FF");
+      wire(r,1,l,0,"#3DDC97");
+      wire(l,1,v,1,"#9FB6CC");
+      // retornos dos interruptores abertos ficam flutuando em 0 via saída — entradas com pull implícito pelo modelo
     }},
 };
 function loadDemo(key,initial){
@@ -3553,8 +3878,7 @@ function loadDemo(key,initial){
   S.graphDirty=true;S.needStatic=true;
   rebuildGraph();
   fitView();
-  showDemoChip(d.title,d.desc);
-  if(!initial){AudioEngine.play();toast("info","Exemplo carregado: "+d.title+".",{action:"Desfazer",onAction:undo});}
+  if(!initial){showDemoChip(d.title,d.desc);AudioEngine.play();}
 }
 $("demoSelect").addEventListener("change",e=>{
   if(e.target.value){loadDemo(e.target.value,false);e.target.value="";}
@@ -3598,9 +3922,6 @@ bindRange($("rngGlow"),v=>{S.glow=v;$("glowVal").textContent=v.toFixed(1);saveSe
 $("tglGrid").addEventListener("change",e=>{S.grid=e.target.checked;AudioEngine.tick();saveSettings();});
 $("tglV").addEventListener("change",e=>{S.showV=e.target.checked;AudioEngine.tick();saveSettings();});
 $("tglI").addEventListener("change",e=>{S.showI=e.target.checked;AudioEngine.tick();saveSettings();});
-$("gndChip").addEventListener("click",()=>{
-  if(!SIM.hasGnd)toast("info","Adicione uma fonte DC: o terminal − dela vira a referência (0 V) automaticamente.");
-});
 function saveSettings(){
   try{localStorage.setItem("fluxolab-settings",JSON.stringify({
     sound:S.sound,grid:S.grid,showV:S.showV,showI:S.showI,
@@ -3630,9 +3951,6 @@ function updateStatusChips(){
   const nc=$("nodesChip");
   nc.querySelector("span:last-child").textContent=(SIM.hasGnd?SIM.n+1:SIM.n)+" nós";
   nc.classList.toggle("ok",SIM.hasGnd);
-  const gc=$("gndChip");
-  if(SIM.hasGnd){gc.className="schip ok";gc.querySelector("span:last-child").textContent="Ref ✓";gc.title="Referência automática: terminal − da fonte";}
-  else{gc.className="schip warn";gc.querySelector("span:last-child").textContent="sem fonte";gc.title="Adicione uma fonte DC ao circuito";}
   const sc=$("solveChip");
   if(!SIM.hasGnd){sc.className="schip";sc.querySelector("span:last-child").textContent="sem fonte";}
   else if(SIM.converged){sc.className="schip ok";sc.querySelector("span:last-child").textContent="estável";}
@@ -3786,6 +4104,7 @@ function drawCapCharts(){
 }
 function init(){
   buildPalette();
+  bindPanelToggles();
   loadSettings();
   resize();
   loadDemo("led",true);
@@ -3793,10 +4112,8 @@ function init(){
     if(rs){sessionStorage.removeItem("mechaanvil-resume");restore(rs);fitView();$("demoChip").style.display="none";}}catch(e){}
   buildProps();
   updateStatusChips();
-  try{if(!localStorage.getItem("fluxolab-help"))$("helpCard").classList.add("open");}catch(e){$("helpCard").classList.add("open");}
   document.addEventListener("pointerdown",()=>AudioEngine.ensure(),{once:true});
   try{localStorage.setItem("mechaanvil-fail","0");}catch(e){}
-  try{document.querySelector("#helpCard .fine").textContent+=" · v"+APP_VERSION;}catch(e){}
   setTimeout(checkForUpdate,2500);
   requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
 }
