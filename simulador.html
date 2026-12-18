@@ -22,7 +22,7 @@
    - Este bloco carrega primeiro de propósito: se uma versão mais nova foi baixada e guardada
      neste navegador, ela roda (dentro de um iframe) no lugar desta.
    ============================================================================ */
-const APP_VERSION="1.2.3";
+const APP_VERSION="1.2.4";
 try{document.title="Mecha Anvil v"+APP_VERSION;}catch(e){}
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
@@ -1783,7 +1783,7 @@ function exactEval(commit,dt){
         res.inj=new Array(nd.length).fill(0);c._lastVj={};
         c.res=res;continue;
       }
-      const vth=2.5;
+      const vth=c.params.vth??2.5;
       const voh=5;
       const hi=v=>V(v)>=vth;
       let outLogic=false;
@@ -1964,7 +1964,7 @@ function solveStep(dt,commit){
     for(const c of S.comps.values()){
       if(!["not","and","or","nand","nor","xor"].includes(c.type))continue;
       const nd=c._nodes;
-      const vth=2.5;
+      const vth=c.params.vth??2.5;
       const hi=i=>V(i)>=vth;
       let outLogic=false;
       if(c.type==="not") outLogic=!hi(nd[0]);
