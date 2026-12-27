@@ -22,7 +22,7 @@
    - Este bloco carrega primeiro de propósito: se uma versão mais nova foi baixada e guardada
      neste navegador, ela roda (dentro de um iframe) no lugar desta.
    ============================================================================ */
-const APP_VERSION="2.2.0";
+const APP_VERSION="2.2.1";
 try{document.title="Mecha Anvil v"+APP_VERSION;}catch(e){}
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
@@ -4266,6 +4266,7 @@ async function checkForUpdate(){
     if(!/^\d+\.\d+\.\d+$/.test(ver)||cmpVer(ver,APP_VERSION)<=0)return;
     let have=null;try{have=JSON.parse(localStorage.getItem("mechaanvil-update")||"null");}catch(e){}
     if(!have||have.version!==ver){
+      toast("info","Versão "+ver+" encontrada. Baixando…",{timeout:8000});
       const h=await fetch(UPDATE_BASE+"simulador.html?t="+Date.now(),{cache:"no-store"});
       if(!h.ok)return;
       const html=await h.text();
@@ -4379,7 +4380,7 @@ function init(){
   updateStatusChips();
   document.addEventListener("pointerdown",()=>AudioEngine.ensure(),{once:true});
   try{localStorage.setItem("mechaanvil-fail","0");}catch(e){}
-  setTimeout(checkForUpdate,2500);
+  checkForUpdate(); // checa já na abertura
   requestAnimationFrame(t=>{lastFrame=t;requestAnimationFrame(frame);});
 }
 init();
