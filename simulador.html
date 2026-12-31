@@ -23,7 +23,7 @@
    - Este bloco carrega primeiro de propósito: se uma versão mais nova foi baixada e guardada
      neste navegador, ela roda (dentro de um iframe) no lugar desta.
    ============================================================================ */
-const APP_VERSION="2.3.0";
+const APP_VERSION="2.3.1";
 try{document.title="Mecha Anvil v"+APP_VERSION;}catch(e){}
 function cmpVer(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1;}return 0;}
@@ -4858,6 +4858,7 @@ init();
         if(item)item.click();
       });
       document.getElementById('pneu-speed').addEventListener('input',event=>{
+        sliderFill(event.target);
         const source=byId('speed');
         if(!source)return;
         source.value=event.target.value;
@@ -4916,6 +4917,7 @@ init();
     document.getElementById('pneu-run').classList.toggle('is-running',running);
     const speed=doc.getElementById('speed'),speedOut=doc.getElementById('speed-out');
     if(speed)document.getElementById('pneu-speed').value=speed.value;
+    sliderFill(document.getElementById('pneu-speed'));
     if(speedOut)document.getElementById('pneu-speed-out').textContent=speedOut.textContent;
   }
   const views={gcode:gcodeView,instr:instrView,pneumatic:pneumaticView};
